@@ -1,13 +1,13 @@
 {
   "name": "NOIR PRO — Music & Live Radio",
-  "short_name": "NOIR",
-  "description": "Minimal monochrome ad-free music player and 24/7 live radio",
+  "short_name": "NOIR PRO",
+  "description": "Ad-free full-length music streaming, 24/7 live radio, synced lyrics, and studio EQ.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#050506",
   "theme_color": "#050506",
+  "background_color": "#050506",
   "icons": [
     {
       "src": "./icon.svg",
