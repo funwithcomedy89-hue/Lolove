@@ -1,328 +1,629 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#050506">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' https:; worker-src 'self'; object-src 'none'; base-uri 'self';">
-  <title>NOIR PRO — Music & Live Radio</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050506" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NOIR PRO" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' https: blob: data:; connect-src 'self' https: blob: data:; worker-src 'self'; object-src 'none'; base-uri 'self';" />
+  <title>NOIR PRO — Music &amp; Live Radio</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050506',
+            graphite: '#0D0D10',
+            elevated: '#141419',
+            hovercard: '#1B1B22',
+            ink: '#F4F4F6',
+            silver: '#8A8A93',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./style.css" />
 </head>
-<body>
+<body class="bg-obsidian text-ink font-sans antialiased selection:bg-ink selection:text-obsidian">
+
+  <!-- Tactile Matte Film-Grain Texture -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <!-- Dynamic Low-Saturation Top Ambient Glow -->
   <div class="ambient-glow" aria-hidden="true"></div>
-  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <div class="app-shell">
-        <header class="top-bar">
-      <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#0d0d11" stroke="rgba(255,255,255,0.16)"/>
-          <circle cx="16" cy="16" r="10.2" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
-          <path d="M 7.65 10.15 A 10.2 10.2 0 0 1 25.24 11.69" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-          <rect x="11" y="13.5" width="2" height="5" rx="1" fill="#ffffff" opacity="0.7"/>
-          <rect x="15" y="10.5" width="2" height="11" rx="1" fill="#ffffff"/>
-          <rect x="19" y="12.5" width="2" height="7" rx="1" fill="#ffffff" opacity="0.8"/>
-          <circle cx="25.24" cy="11.69" r="1.4" fill="#ffffff"/>
-        </svg>
-        <div>
-          <h1 class="brand-name">NOIR</h1>
-          <span class="brand-sub" id="engineStatus">Ready</span>
-        </div>
-      </div>
+  <!-- Dual Audio Pipeline -->
+  <audio id="audio-cors" crossorigin="anonymous" preload="metadata" playsinline></audio>
+  <audio id="audio-direct" preload="metadata" playsinline></audio>
 
-      <div class="top-actions">
-        <button class="icon-btn" id="btnPrivacy" title="Privacy Mode" aria-label="Toggle Privacy Mode">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
+  <!-- Hidden File Inputs -->
+  <input id="local-file-input" type="file" accept=".mp3,.wav,.flac,.ogg,.m4a,audio/*" multiple class="hidden" />
+  <input id="json-import-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="relative z-10 flex flex-col h-[100dvh] max-w-5xl mx-auto">
+
+    <!-- SLIM ERGONOMIC HEADER -->
+    <header class="sticky top-0 z-20 pt-safe pb-2.5 px-4 sm:px-6 bg-obsidian/85 backdrop-blur-xl hairline-b">
+      <div class="flex items-center justify-between gap-2">
+        <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none" aria-label="NOIR PRO Home">
+          <div id="brand-logo-slot" class="w-9 h-9 rounded-xl bg-graphite hairline flex items-center justify-center shrink-0 shadow-lg group-active:scale-95 transition-transform"></div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="font-display font-bold text-lg tracking-[0.14em] text-ink leading-none">NOIR</span>
+            <span class="font-mono text-[9px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded-md bg-elevated hairline text-silver">PRO</span>
+          </div>
         </button>
-        <button class="pill-btn" id="btnInstall">Install</button>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="incognito-btn" class="h-9 px-2.5 rounded-full bg-graphite hover:bg-elevated hairline flex items-center gap-1.5 text-silver hover:text-ink transition-all active:scale-95" title="Privacy / Incognito Mode">
+            <span class="ico" data-ico="shield"></span>
+            <span id="incognito-label" class="hidden sm:inline font-mono text-[10px] uppercase tracking-wider">Private</span>
+          </button>
+
+          <button id="quality-btn" class="h-9 px-2.5 rounded-full bg-graphite hover:bg-elevated hairline font-mono text-[11px] font-medium text-ink transition-all active:scale-95" title="Audio Streaming Quality">
+            320K
+          </button>
+
+          <button id="header-sleep-pill" class="hidden h-9 px-2.5 rounded-full bg-elevated accent-ring hairline items-center gap-1.5 font-mono text-[11px] text-ink" title="Active Sleep Timer">
+            <span class="ico" data-ico="moon"></span>
+            <span id="header-sleep-val"></span>
+          </button>
+
+          <button id="install-btn" class="h-9 px-3.5 rounded-full bg-ink text-obsidian hover:bg-white font-display text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
+            <span class="ico" data-ico="download"></span>
+            <span>Install</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="main-content">
-      <!-- HOME VIEW -->
-      <section class="view active" id="viewHome" aria-label="Discover">
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input type="search" id="searchInput" class="search-input" placeholder="Search full songs, artists, albums..." autocomplete="off" spellcheck="false">
-          <button class="clear-btn hidden" id="btnClearSearch" aria-label="Clear search">&times;</button>
+    <!-- MAIN SCROLLABLE VIEWPORT -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-4 main-pad-bottom">
+
+      <!-- TAB 1: HOME -->
+      <section id="view-home" class="tab-view space-y-6">
+        <div class="space-y-2.5">
+          <div class="flex items-center bg-graphite hairline focus-within:border-white/25 rounded-2xl px-3.5 h-12 transition-colors">
+            <span class="ico text-silver shrink-0" data-ico="search"></span>
+            <input
+              id="song-search-input"
+              type="search"
+              placeholder="Search full songs, artists, albums..."
+              autocomplete="off"
+              enterkeyhint="search"
+              class="flex-1 bg-transparent px-3 text-sm text-ink placeholder-silver/70 focus:outline-none min-w-0"
+            />
+            <button id="song-search-clear" class="hidden w-7 h-7 rounded-full bg-elevated text-silver hover:text-ink items-center justify-center shrink-0" aria-label="Clear search">
+              <span class="ico" data-ico="close"></span>
+            </button>
+          </div>
+          <div id="search-chips-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
-        <div class="section-head">
-          <h2>Moods</h2>
-          <span class="muted-tag" id="activeMoodTag">Late Night</span>
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-display font-bold text-base tracking-tight text-ink">Moods</h2>
+            <button id="moods-expand-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs font-medium text-silver hover:text-ink transition-colors">
+              See all 12
+            </button>
+          </div>
+          <div id="moods-grid" class="flex sm:grid sm:grid-cols-3 lg:grid-cols-4 gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar pb-1 snap-x"></div>
         </div>
-        <div class="mood-grid" id="moodGrid"></div>
 
-        <div class="section-head">
-          <h2>Live Radio</h2>
-          <button class="link-btn" id="btnMoreRadio">All Stations</button>
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+              <h2 class="font-display font-bold text-base tracking-tight text-ink">Live Radio</h2>
+            </div>
+            <button id="home-all-radio-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs font-medium text-silver hover:text-ink transition-colors">
+              All stations
+            </button>
+          </div>
+          <div id="home-radio-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 snap-x"></div>
         </div>
-        <div class="quick-radio-row" id="quickRadioRow"></div>
 
-        <div class="section-head">
-          <h2 id="homeSectionTitle">Trending Now</h2>
-          <button class="pill-btn subtle" id="btnPlayAllHome">Play All</button>
+        <div>
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <div class="min-w-0">
+              <h2 id="home-songs-heading" class="font-display font-bold text-base tracking-tight text-ink truncate">Trending Now</h2>
+            </div>
+            <button id="home-play-all-btn" class="shrink-0 px-3 py-1.5 rounded-full bg-graphite hover:bg-elevated hairline text-xs font-medium text-ink flex items-center gap-1.5 transition-colors">
+              <span class="ico" data-ico="play-xs"></span>
+              <span>Play all</span>
+            </button>
+          </div>
+          <div id="home-tracks-list" class="space-y-1"></div>
         </div>
-        <div class="status-line hidden" id="homeStatus"></div>
-        <div class="track-list" id="trackList"></div>
       </section>
 
-      <!-- RADIO VIEW -->
-      <section class="view" id="viewRadio" aria-label="Live Radio">
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input type="search" id="radioSearchInput" class="search-input" placeholder="Search radio stations (Hindi, Lofi, Pop)..." autocomplete="off">
+      <!-- TAB 2: 24/7 LIVE RADIO -->
+      <section id="view-radio" class="tab-view hidden space-y-4">
+        <div class="flex items-center bg-graphite hairline focus-within:border-white/25 rounded-2xl px-3.5 h-12 transition-colors">
+          <span class="ico text-silver shrink-0" data-ico="search"></span>
+          <input
+            id="radio-search-input"
+            type="search"
+            placeholder="Search live FM & online stations..."
+            autocomplete="off"
+            enterkeyhint="search"
+            class="flex-1 bg-transparent px-3 text-sm text-ink placeholder-silver/70 focus:outline-none min-w-0"
+          />
+          <button id="radio-search-clear" class="hidden w-7 h-7 rounded-full bg-elevated text-silver hover:text-ink items-center justify-center shrink-0" aria-label="Clear radio search">
+            <span class="ico" data-ico="close"></span>
+          </button>
         </div>
 
-        <div class="chip-row" id="radioGenreRow"></div>
+        <div id="radio-genres-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-        <div id="radioFavSection" class="hidden">
-          <div class="section-head">
-            <h2>Saved Stations</h2>
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="radio-heading" class="font-display font-bold text-base text-ink">Bollywood Radio</h2>
+            <button id="radio-refresh-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs font-medium text-silver hover:text-ink transition-colors">
+              Refresh
+            </button>
           </div>
-          <div class="track-list" id="radioFavList"></div>
-        </div>
-
-        <div class="section-head">
-          <h2 id="radioSectionTitle">Featured 24/7 Stations</h2>
-        </div>
-        <div class="status-line hidden" id="radioStatus"></div>
-        <div class="track-list" id="radioList"></div>
-      </section>
-
-      <!-- LIBRARY VIEW -->
-      <section class="view" id="viewLibrary" aria-label="Library">
-        <div class="seg-tabs" id="libTabs">
-          <button class="seg-btn active" data-tab="likes">Liked</button>
-          <button class="seg-btn" data-tab="playlists">Playlists</button>
-          <button class="seg-btn" data-tab="recent">Recent</button>
-          <button class="seg-btn" data-tab="local">Local</button>
-        </div>
-        <input type="file" id="localFileInput" accept="audio/*" multiple class="hidden">
-        <div id="libContent"></div>
-      </section>
-
-      <!-- SETTINGS VIEW -->
-      <section class="view" id="viewSettings" aria-label="Settings">
-        <div class="settings-card">
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Audio Quality</div>
-              <div class="setting-desc">Preferred bitrate for full songs</div>
-            </div>
-            <select id="qualitySelect" class="select-input">
-              <option value="320kbps">320 kbps (HQ)</option>
-              <option value="160kbps">160 kbps (Balanced)</option>
-              <option value="96kbps">96 kbps (Data Saver)</option>
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Privacy Mode</div>
-              <div class="setting-desc">Pause recently played history tracking</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="privacyToggleSetting">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Install App</div>
-              <div class="setting-desc">Add NOIR to your home screen</div>
-            </div>
-            <button class="pill-btn" id="btnSettingsInstall">Install</button>
-          </div>
-        </div>
-
-        <div class="settings-card">
-          <div class="setting-col">
-            <div class="setting-title">Custom Music API Mirror (Optional)</div>
-            <div class="setting-desc">Leave blank to use automatic multi-mirror failover</div>
-            <div class="inline-form">
-              <input type="url" id="mirrorInput" class="text-input" placeholder="https://your-mirror.vercel.app">
-              <button class="pill-btn subtle" id="btnSaveMirror">Save</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="settings-card">
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Backup &amp; Restore</div>
-              <div class="setting-desc">Export or import likes, playlists &amp; stations</div>
-            </div>
-            <div class="btn-group">
-              <button class="pill-btn subtle" id="btnExportData">Export</button>
-              <button class="pill-btn subtle" id="btnImportTrigger">Import</button>
-              <input type="file" id="importFileInput" accept="application/json" class="hidden">
-            </div>
-          </div>
-
-          <div class="setting-row danger-row">
-            <div>
-              <div class="setting-title">Wipe All Local Data</div>
-              <div class="setting-desc">Clears likes, playlists, history and cache</div>
-            </div>
-            <button class="pill-btn danger" id="btnWipeData">Wipe</button>
-          </div>
+          <div id="radio-stations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
       </section>
+
+      <!-- TAB 3: LIBRARY -->
+      <section id="view-library" class="tab-view hidden space-y-5">
+        <div class="grid grid-cols-4 p-1 rounded-2xl bg-graphite hairline text-xs font-medium">
+          <button data-libsub="liked" class="lib-sub-btn py-2 rounded-xl bg-elevated text-ink transition-colors">Liked</button>
+          <button data-libsub="playlists" class="lib-sub-btn py-2 rounded-xl text-silver hover:text-ink transition-colors">Playlists</button>
+          <button data-libsub="recent" class="lib-sub-btn py-2 rounded-xl text-silver hover:text-ink transition-colors">Recent</button>
+          <button data-libsub="queue" class="lib-sub-btn py-2 rounded-xl text-silver hover:text-ink transition-colors">Queue</button>
+        </div>
+
+        <div id="lib-panel-liked" class="lib-panel space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-ink">Liked Songs</h2>
+            <button id="play-liked-btn" class="px-3 py-1.5 rounded-full bg-graphite hover:bg-elevated hairline text-xs font-medium text-ink flex items-center gap-1.5">
+              <span class="ico" data-ico="play-xs"></span>
+              <span>Play all</span>
+            </button>
+          </div>
+          <div id="liked-tracks-list" class="space-y-1"></div>
+        </div>
+
+        <div id="lib-panel-playlists" class="lib-panel hidden space-y-4">
+          <div id="playlists-index-view" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-ink">Your Playlists</h2>
+              <button id="create-playlist-btn" class="px-3.5 py-1.5 rounded-full bg-ink text-obsidian hover:bg-white font-display text-xs font-bold flex items-center gap-1.5">
+                <span class="ico" data-ico="plus"></span>
+                <span>New Playlist</span>
+              </button>
+            </div>
+            <div id="playlists-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div id="playlist-detail-view" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <button id="playlist-back-btn" class="px-3 py-1.5 rounded-full bg-graphite hover:bg-elevated hairline text-xs font-medium text-silver hover:text-ink flex items-center gap-1.5">
+                <span class="ico" data-ico="chevron-left"></span>
+                <span>Back</span>
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button id="playlist-rename-btn" class="px-3 py-1.5 rounded-full bg-graphite hover:bg-elevated hairline text-xs text-silver hover:text-ink">Rename</button>
+                <button id="playlist-delete-btn" class="px-3 py-1.5 rounded-full bg-graphite hover:bg-red-950/60 hairline text-xs text-red-400">Delete</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-2xl bg-graphite hairline">
+              <div class="min-w-0">
+                <h3 id="playlist-detail-title" class="font-display font-bold text-lg text-ink truncate">Playlist</h3>
+                <p id="playlist-detail-meta" class="font-mono text-[11px] text-silver mt-0.5">0 tracks</p>
+              </div>
+              <button id="playlist-play-all-btn" class="shrink-0 px-4 py-2 rounded-full bg-ink text-obsidian hover:bg-white font-display text-xs font-bold flex items-center gap-1.5">
+                <span class="ico" data-ico="play-xs"></span>
+                <span>Play</span>
+              </button>
+            </div>
+            <div id="playlist-tracks-list" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div id="lib-panel-recent" class="lib-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-ink">Recently Played</h2>
+            <button id="clear-recent-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs text-silver hover:text-ink">Clear</button>
+          </div>
+          <div id="recent-tracks-list" class="space-y-1"></div>
+        </div>
+
+        <div id="lib-panel-queue" class="lib-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base text-ink">Up Next Queue</h2>
+            <div class="flex items-center gap-2">
+              <button id="queue-shuffle-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs text-silver hover:text-ink">Shuffle</button>
+              <button id="queue-clear-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs text-silver hover:text-ink">Clear</button>
+            </div>
+          </div>
+          <div id="queue-tracks-list" class="space-y-1"></div>
+        </div>
+
+        <div class="pt-2">
+          <div class="p-4 rounded-2xl bg-graphite hairline space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-semibold text-sm text-ink">Library Backup &amp; Privacy</span>
+              <span class="font-mono text-[10px] text-silver">LOCAL STORAGE</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button id="export-json-btn" class="h-10 px-3 rounded-xl bg-elevated hover:bg-hovercard hairline text-xs font-medium text-ink flex items-center justify-center gap-2 transition-colors">
+                <span class="ico" data-ico="download"></span>
+                <span>Export JSON</span>
+              </button>
+              <button id="import-json-btn" class="h-10 px-3 rounded-xl bg-elevated hover:bg-hovercard hairline text-xs font-medium text-ink flex items-center justify-center gap-2 transition-colors">
+                <span class="ico" data-ico="upload"></span>
+                <span>Import JSON</span>
+              </button>
+              <button id="wipe-data-btn" class="h-10 px-3 rounded-xl bg-elevated hover:bg-red-950/50 hairline text-xs font-medium text-red-400 flex items-center justify-center gap-2 transition-colors">
+                <span class="ico" data-ico="trash"></span>
+                <span>Wipe All Data</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+<!-- TAB 4: LOCAL AUDIO FILES -->
+      <section id="view-local" class="tab-view hidden space-y-4">
+        <div id="local-dropzone" class="rounded-2xl bg-graphite hover:bg-elevated border border-dashed border-white/15 hover:border-white/30 p-7 text-center cursor-pointer transition-colors">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-elevated hairline flex items-center justify-center accent-text">
+            <span class="ico" data-ico="upload"></span>
+          </div>
+          <div class="font-display font-semibold text-sm text-ink">Import audio from your device</div>
+          <div class="text-xs text-silver mt-1">MP3, WAV, FLAC, OGG, M4A — 100% offline with real-time 5-band EQ &amp; FFT</div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-bold text-base text-ink">Device Tracks</h2>
+          <span id="local-count-badge" class="font-mono text-xs text-silver">0 files</span>
+        </div>
+        <div id="local-tracks-list" class="space-y-1"></div>
+      </section>
+
     </main>
 
-    <!-- MINI PLAYER -->
-    <div class="mini-player hidden" id="miniPlayer" role="region" aria-label="Mini Player">
-      <div class="mini-progress-track">
-        <div class="mini-progress-fill" id="miniProgress"></div>
-      </div>
-      <div class="mini-body" id="miniTapArea">
-        <img class="mini-art" id="miniArt" src="./icon.svg" alt="">
-        <div class="mini-meta">
-          <div class="mini-title" id="miniTitle">Not Playing</div>
-          <div class="mini-artist" id="miniArtist">Select a song</div>
+    <!-- DOCKED GLASS MINI PLAYER + 4-TAB BOTTOM NAVIGATION -->
+    <div class="fixed bottom-0 left-0 right-0 z-30 pb-safe bg-gradient-to-t from-obsidian via-obsidian/95 to-transparent pointer-events-none">
+      <div class="max-w-5xl mx-auto pointer-events-auto">
+
+        <div id="mini-player" class="hidden mx-3 sm:mx-6 mb-2 rounded-2xl bg-elevated/90 backdrop-blur-2xl hairline shadow-2xl overflow-hidden">
+          <div class="w-full h-[2.5px] bg-white/10">
+            <div id="mini-progress-bar" class="h-full bg-ink transition-[width] duration-200" style="width:0%"></div>
+          </div>
+          <div class="flex items-center gap-3 p-2.5">
+            <div id="mini-expand-btn" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+              <div class="w-11 h-11 rounded-xl bg-obsidian hairline overflow-hidden shrink-0">
+                <img id="mini-art" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <div id="mini-title" class="font-display font-semibold text-sm text-ink truncate">Not Playing</div>
+                <div id="mini-artist" class="text-xs text-silver truncate">Choose a song or live radio</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="mini-play-btn" class="w-10 h-10 rounded-full bg-ink text-obsidian flex items-center justify-center active:scale-90 transition-transform" aria-label="Play or Pause">
+                <span id="mini-play-ico" class="ico" data-ico="play"></span>
+              </button>
+              <button id="mini-next-btn" class="w-9 h-10 rounded-full text-ink hover:bg-white/10 flex items-center justify-center active:scale-90 transition-transform" aria-label="Next Track">
+                <span class="ico" data-ico="next"></span>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="mini-controls">
-          <button class="icon-btn" id="btnMiniPlay" aria-label="Play or Pause">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+
+        <nav class="grid grid-cols-4 bg-obsidian/95 backdrop-blur-xl hairline-t sm:mx-6 sm:rounded-t-2xl sm:border-x px-2 py-1.5" aria-label="Main Navigation">
+          <button data-tab="home" class="nav-tab-btn relative flex flex-col items-center justify-center py-1.5 text-ink transition-colors">
+            <span class="ico" data-ico="home"></span>
+            <span class="text-[10.5px] font-medium mt-1">Home</span>
           </button>
-          <button class="icon-btn" id="btnMiniNext" aria-label="Next Track">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+          <button data-tab="radio" class="nav-tab-btn relative flex flex-col items-center justify-center py-1.5 text-silver hover:text-ink transition-colors">
+            <span class="ico" data-ico="radio"></span>
+            <span class="text-[10.5px] font-medium mt-1">Radio</span>
+          </button>
+          <button data-tab="library" class="nav-tab-btn relative flex flex-col items-center justify-center py-1.5 text-silver hover:text-ink transition-colors">
+            <span class="ico" data-ico="library"></span>
+            <span class="text-[10.5px] font-medium mt-1">Library</span>
+          </button>
+          <button data-tab="local" class="nav-tab-btn relative flex flex-col items-center justify-center py-1.5 text-silver hover:text-ink transition-colors">
+            <span class="ico" data-ico="folder"></span>
+            <span class="text-[10.5px] font-medium mt-1">Local</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN PLAYER SHEET -->
+  <div id="fs-player" class="fixed inset-0 z-50 bg-obsidian flex flex-col overflow-hidden" role="dialog" aria-label="Now Playing">
+    <div class="fs-aura absolute inset-x-0 top-0 h-[480px] pointer-events-none" aria-hidden="true"></div>
+
+    <div id="fs-swipe-zone" class="relative z-10 pt-safe px-4 pb-2 flex items-center justify-between gap-2">
+      <button id="fs-close-btn" class="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-ink transition-colors" aria-label="Minimize">
+        <span class="ico" data-ico="chevron-down"></span>
+      </button>
+
+      <div class="inline-flex p-1 rounded-full bg-graphite/90 hairline text-xs font-medium">
+        <button data-fspanel="deck" class="fs-tab-btn px-3.5 py-1.5 rounded-full bg-elevated text-ink transition-colors">Deck</button>
+        <button data-fspanel="lyrics" class="fs-tab-btn px-3.5 py-1.5 rounded-full text-silver hover:text-ink transition-colors">Lyrics</button>
+        <button data-fspanel="eq" class="fs-tab-btn px-3.5 py-1.5 rounded-full text-silver hover:text-ink transition-colors">Studio EQ</button>
+      </div>
+
+      <button id="fs-add-playlist-btn" class="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-ink transition-colors" title="Add to Playlist" aria-label="Add to Playlist">
+        <span class="ico" data-ico="plus"></span>
+      </button>
+    </div>
+
+    <div class="relative z-10 flex-1 overflow-y-auto px-5 sm:px-8 pb-6 max-w-lg w-full mx-auto flex flex-col justify-between">
+
+      <!-- FS PANEL 1: DECK -->
+      <div id="fs-panel-deck" class="fs-panel flex-1 flex flex-col items-center justify-between gap-4 py-2">
+        <div class="w-[min(300px,74vw)] aspect-square rounded-3xl bg-graphite hairline overflow-hidden shadow-2xl relative mt-1">
+          <img id="fs-art" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-transform duration-500" />
+          <div id="fs-dsp-pill" class="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-obsidian/80 backdrop-blur-md hairline font-mono text-[10px] text-ink">
+            320K
+          </div>
+        </div>
+
+        <div class="w-full h-9 flex items-center">
+          <canvas id="viz-canvas" class="w-full h-9 block"></canvas>
+        </div>
+
+        <div class="w-full flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <h2 id="fs-title" class="font-display font-bold text-xl text-ink truncate">Not Playing</h2>
+            <p id="fs-artist" class="text-sm text-silver truncate mt-0.5">Select a song or radio station</p>
+          </div>
+          <button id="fs-like-btn" class="w-11 h-11 rounded-full hover:bg-white/[0.07] flex items-center justify-center text-silver shrink-0 transition-transform active:scale-90" aria-label="Like Track">
+            <span id="fs-like-ico" class="ico" data-ico="heart"></span>
+          </button>
+        </div>
+
+        <div class="w-full">
+          <div id="fs-seek-wrap">
+            <input id="fs-seek" type="range" min="0" max="1000" value="0" class="noir-slider" aria-label="Seek Position" />
+            <div class="flex justify-between font-mono text-[11px] text-silver tabular-nums -mt-1">
+              <span id="fs-time-cur">0:00</span>
+              <span id="fs-time-dur">0:00</span>
+            </div>
+          </div>
+          <div id="fs-live-badge" class="hidden h-9 rounded-full bg-red-500/10 border border-red-500/30 items-center justify-center gap-2 font-mono text-xs text-red-300">
+            <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+            <span>LIVE RADIO STREAM</span>
+          </div>
+        </div>
+
+        <div class="w-full flex items-center justify-between">
+          <button id="fs-shuffle-btn" class="w-11 h-11 rounded-full flex items-center justify-center text-silver hover:text-ink transition-colors" aria-label="Shuffle">
+            <span class="ico" data-ico="shuffle"></span>
+          </button>
+          <button id="fs-prev-btn" class="w-12 h-12 rounded-full flex items-center justify-center text-ink hover:bg-white/[0.06] active:scale-90 transition-all" aria-label="Previous">
+            <span class="ico" data-ico="prev-lg"></span>
+          </button>
+          <button id="fs-play-btn" class="w-16 h-16 rounded-full bg-ink text-obsidian hover:bg-white flex items-center justify-center shadow-xl active:scale-90 transition-transform" aria-label="Play or Pause">
+            <span id="fs-play-ico" class="ico" data-ico="play-lg"></span>
+          </button>
+          <button id="fs-next-btn" class="w-12 h-12 rounded-full flex items-center justify-center text-ink hover:bg-white/[0.06] active:scale-90 transition-all" aria-label="Next">
+            <span class="ico" data-ico="next-lg"></span>
+          </button>
+          <button id="fs-repeat-btn" class="w-11 h-11 rounded-full flex items-center justify-center text-silver hover:text-ink transition-colors" aria-label="Repeat">
+            <span id="fs-repeat-ico" class="ico" data-ico="repeat"></span>
+          </button>
+        </div>
+
+        <div class="w-full flex items-center gap-3 text-silver">
+          <button id="fs-mute-btn" class="hover:text-ink transition-colors" aria-label="Mute">
+            <span id="fs-vol-ico" class="ico" data-ico="vol"></span>
+          </button>
+          <input id="fs-volume" type="range" min="0" max="100" value="90" class="noir-slider flex-1" aria-label="Volume" />
+        </div>
+
+        <div class="w-full grid grid-cols-3 gap-2 pt-2 hairline-t">
+          <button id="fs-autoplay-btn" class="h-10 rounded-xl bg-graphite hover:bg-elevated hairline text-xs font-medium text-ink flex items-center justify-center gap-1.5 transition-colors">
+            <span class="ico" data-ico="spark"></span>
+            <span id="fs-autoplay-label">Autoplay: On</span>
+          </button>
+          <button id="fs-open-queue-btn" class="h-10 rounded-xl bg-graphite hover:bg-elevated hairline text-xs font-medium text-silver hover:text-ink flex items-center justify-center gap-1.5 transition-colors">
+            <span class="ico" data-ico="queue"></span>
+            <span>Queue</span>
+          </button>
+          <button id="fs-open-sleep-btn" class="h-10 rounded-xl bg-graphite hover:bg-elevated hairline text-xs font-medium text-silver hover:text-ink flex items-center justify-center gap-1.5 transition-colors">
+            <span class="ico" data-ico="moon"></span>
+            <span id="fs-sleep-btn-text">Timer</span>
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="bottom-nav" aria-label="Primary Navigation">
-      <button class="nav-btn active" data-view="viewHome">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
-        </svg>
-        <span>Discover</span>
-      </button>
-      <button class="nav-btn" data-view="viewRadio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
-          <circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/>
-        </svg>
-        <span>Radio</span>
-      </button>
-      <button class="nav-btn" data-view="viewLibrary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-        </svg>
-        <span>Library</span>
-      </button>
-      <button class="nav-btn" data-view="viewSettings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        <span>Settings</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- FULL SCREEN PLAYER -->
-  <div class="full-player" id="fullPlayer" aria-hidden="true">
-    <div class="fp-header">
-      <button class="icon-btn" id="btnClosePlayer" aria-label="Minimize Player">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </button>
-      <span class="fp-badge" id="fpSourceBadge">FULL STREAM</span>
-      <button class="icon-btn" id="btnAddPlaylist" title="Add to Playlist" aria-label="Add to Playlist">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-      </button>
-    </div>
-
-    <div class="fp-artwork-wrap">
-      <img class="fp-art" id="fpArt" src="./icon.svg" alt="">
-      <canvas class="fp-visualizer" id="fpVisualizer" width="320" height="56"></canvas>
-    </div>
-
-    <div class="fp-meta-row">
-      <div class="fp-titles">
-        <h2 class="fp-title" id="fpTitle">Not Playing</h2>
-        <p class="fp-artist" id="fpArtist">NOIR Audio</p>
+      <!-- FS PANEL 2: SYNCED LYRICS -->
+      <div id="fs-panel-lyrics" class="fs-panel hidden flex-1 flex flex-col py-3 min-h-[420px]">
+        <div class="flex items-center justify-between mb-3">
+          <div class="min-w-0">
+            <div id="lyrics-track-title" class="font-display font-semibold text-sm text-ink truncate">Lyrics</div>
+            <div id="lyrics-status-sub" class="font-mono text-[10px] text-silver">Tap any synced line to seek</div>
+          </div>
+          <button id="lyrics-retry-btn" class="px-3 py-1 rounded-full bg-graphite hover:bg-elevated hairline text-xs text-silver hover:text-ink">Reload</button>
+        </div>
+        <div id="lyrics-scroll-box" class="flex-1 overflow-y-auto rounded-2xl bg-graphite/60 hairline p-5 space-y-4 max-h-[65dvh]">
+          <div class="text-center text-sm text-silver py-16">Play a song to view synced lyrics.</div>
+        </div>
       </div>
-      <button class="icon-btn like-btn" id="btnFpLike" aria-label="Like Track">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-        </svg>
+
+      <!-- FS PANEL 3: STUDIO EQ -->
+      <div id="fs-panel-eq" class="fs-panel hidden flex-1 flex flex-col gap-4 py-2 overflow-y-auto">
+        <div class="p-4 rounded-2xl bg-graphite hairline space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-display font-semibold text-sm text-ink">5-Band Equalizer</div>
+              <div id="eq-mode-note" class="font-mono text-[10px] text-silver mt-0.5">Web Audio DSP ready</div>
+            </div>
+            <button id="bass-boost-btn" class="px-3 py-1 rounded-full bg-elevated hairline font-mono text-[10px] uppercase text-silver hover:text-ink transition-colors">
+              Bass Boost
+            </button>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5 font-mono text-[10px]">
+            <button data-eqp="flat" class="eq-preset-btn py-1.5 rounded-lg bg-elevated hairline text-ink">Flat</button>
+            <button data-eqp="bass" class="eq-preset-btn py-1.5 rounded-lg bg-obsidian hairline text-silver hover:text-ink">Bass</button>
+            <button data-eqp="vocal" class="eq-preset-btn py-1.5 rounded-lg bg-obsidian hairline text-silver hover:text-ink">Vocal</button>
+            <button data-eqp="night" class="eq-preset-btn py-1.5 rounded-lg bg-obsidian hairline text-silver hover:text-ink">Night</button>
+            <button data-eqp="studio" class="eq-preset-btn py-1.5 rounded-lg bg-obsidian hairline text-silver hover:text-ink">Studio</button>
+          </div>
+
+          <div id="eq-bands-container" class="space-y-2.5 pt-1"></div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-graphite hairline space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-display font-semibold text-sm text-ink">Ambient Layer</div>
+              <div class="text-[11px] text-silver">Play solo or blend softly beneath music</div>
+            </div>
+            <span id="ambient-active-dot" class="w-2 h-2 rounded-full bg-silver/30"></span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-xs font-medium">
+            <button data-amb="off" class="amb-btn py-2 rounded-xl bg-elevated hairline text-ink">Off</button>
+            <button data-amb="rain" class="amb-btn py-2 rounded-xl bg-obsidian hairline text-silver hover:text-ink">Rain</button>
+            <button data-amb="vinyl" class="amb-btn py-2 rounded-xl bg-obsidian hairline text-silver hover:text-ink">Vinyl</button>
+            <button data-amb="drone" class="amb-btn py-2 rounded-xl bg-obsidian hairline text-silver hover:text-ink">Focus</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-[10px] text-silver w-12">MIX</span>
+            <input id="ambient-vol-slider" type="range" min="0" max="100" value="38" class="noir-slider flex-1" aria-label="Ambient Layer Volume" />
+            <span id="ambient-vol-val" class="font-mono text-[10px] text-ink w-8 text-right">38%</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-graphite hairline space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-semibold text-xs text-ink">Playback Speed</span>
+              <span id="eq-speed-readout" class="font-mono text-xs text-ink">1x</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1 font-mono text-[10px]">
+              <button data-spd="0.75" class="spd-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">0.75</button>
+              <button data-spd="1" class="spd-btn py-1.5 rounded-lg bg-elevated hairline text-ink">1x</button>
+              <button data-spd="1.15" class="spd-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">1.15</button>
+              <button data-spd="1.25" class="spd-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">1.25</button>
+              <button data-spd="1.5" class="spd-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">1.5</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-graphite hairline space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-semibold text-xs text-ink">Sleep Timer</span>
+              <span id="eq-sleep-readout" class="font-mono text-xs text-ink">Off</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 font-mono text-[10px]">
+              <button data-sleep="0" class="sleep-btn py-1.5 rounded-lg bg-elevated hairline text-ink">Off</button>
+              <button data-sleep="10" class="sleep-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">10m</button>
+              <button data-sleep="20" class="sleep-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">20m</button>
+              <button data-sleep="30" class="sleep-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">30m</button>
+              <button data-sleep="45" class="sleep-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">45m</button>
+              <button data-sleep="60" class="sleep-btn py-1.5 rounded-lg bg-obsidian hairline text-silver">60m</button>
+              <button data-sleep="eot" class="sleep-btn col-span-2 py-1.5 rounded-lg bg-obsidian hairline text-silver">End of Track</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+<!-- MODALS -->
+  <div id="modal-add-playlist" class="modal-wrap fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-sm rounded-3xl bg-graphite hairline p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-ink">Add to Playlist</h3>
+        <button data-close-modal="modal-add-playlist" class="w-8 h-8 rounded-full bg-elevated text-silver hover:text-ink flex items-center justify-center">
+          <span class="ico" data-ico="close"></span>
+        </button>
+      </div>
+      <div id="modal-add-pl-track" class="text-xs text-silver truncate"></div>
+      <div id="modal-add-pl-list" class="max-h-56 overflow-y-auto space-y-1.5"></div>
+      <button id="modal-quick-new-pl" class="w-full h-10 rounded-xl bg-ink text-obsidian hover:bg-white font-display text-xs font-bold">
+        + Create New Playlist
       </button>
     </div>
+  </div>
 
-    <div class="fp-seek-wrap">
-      <input type="range" id="fpSeek" class="seek-slider" min="0" max="100" value="0" step="0.1" aria-label="Seek">
-      <div class="fp-times">
-        <span id="fpCurrentTime">0:00</span>
-        <span id="fpDuration">0:00</span>
+  <div id="modal-name-playlist" class="modal-wrap fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-sm rounded-3xl bg-graphite hairline p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-name-pl-heading" class="font-display font-bold text-base text-ink">New Playlist</h3>
+        <button data-close-modal="modal-name-playlist" class="w-8 h-8 rounded-full bg-elevated text-silver hover:text-ink flex items-center justify-center">
+          <span class="ico" data-ico="close"></span>
+        </button>
+      </div>
+      <input id="modal-pl-input" type="text" maxlength="48" placeholder="Playlist name..." class="w-full h-11 px-3.5 rounded-xl bg-obsidian hairline text-sm text-ink placeholder-silver/60 focus:outline-none focus:border-white/30" />
+      <div class="flex gap-2">
+        <button data-close-modal="modal-name-playlist" class="flex-1 h-10 rounded-xl bg-elevated hairline text-xs font-medium text-silver hover:text-ink">Cancel</button>
+        <button id="modal-pl-save-btn" class="flex-1 h-10 rounded-xl bg-ink text-obsidian hover:bg-white font-display text-xs font-bold">Save</button>
       </div>
     </div>
+  </div>
 
-    <div class="fp-transport">
-      <button class="icon-btn" id="btnShuffle" aria-label="Shuffle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
-          <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
-        </svg>
-      </button>
-      <button class="icon-btn lg" id="btnPrev" aria-label="Previous">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-      </button>
-      <button class="play-fab" id="btnPlay" aria-label="Play or Pause">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      </button>
-      <button class="icon-btn lg" id="btnNext" aria-label="Next">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
-      </button>
-      <button class="icon-btn" id="btnRepeat" aria-label="Repeat">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
-          <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-        </svg>
-      </button>
-    </div>
-
-    <div class="fp-tools">
-      <button class="tool-chip" id="btnOpenLyrics">Lyrics</button>
-      <button class="tool-chip" id="btnOpenEq">EQ &amp; Ambient</button>
-      <button class="tool-chip" id="btnOpenTimer">Timer</button>
-      <button class="tool-chip" id="btnCycleSpeed">1.0x</button>
-      <button class="tool-chip" id="btnOpenQueue">Queue</button>
+  <div id="modal-confirm" class="modal-wrap fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-sm rounded-3xl bg-graphite hairline p-5 space-y-4 shadow-2xl">
+      <h3 id="modal-confirm-title" class="font-display font-bold text-base text-ink">Confirm Action</h3>
+      <p id="modal-confirm-msg" class="text-xs text-silver leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button data-close-modal="modal-confirm" class="flex-1 h-10 rounded-xl bg-elevated hairline text-xs font-medium text-silver hover:text-ink">Cancel</button>
+        <button id="modal-confirm-ok" class="flex-1 h-10 rounded-xl bg-red-500/90 hover:bg-red-500 text-white font-display text-xs font-bold">Confirm</button>
+      </div>
     </div>
   </div>
 
-  <!-- BOTTOM SHEET MODAL -->
-  <div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
-  <div class="sheet-modal hidden" id="sheetModal" role="dialog" aria-modal="true">
-    <div class="sheet-head">
-      <h3 id="sheetTitle">Panel</h3>
-      <button class="icon-btn" id="btnCloseSheet" aria-label="Close">&times;</button>
+  <div id="modal-install" class="modal-wrap fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-sm rounded-3xl bg-graphite hairline p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="modal-install-icon" class="w-9 h-9 rounded-xl bg-obsidian hairline flex items-center justify-center"></div>
+          <div>
+            <h3 class="font-display font-bold text-base text-ink leading-tight">Install NOIR PRO</h3>
+            <div class="font-mono text-[10px] text-silver">Standalone App · Background Play</div>
+          </div>
+        </div>
+        <button data-close-modal="modal-install" class="w-8 h-8 rounded-full bg-elevated text-silver hover:text-ink flex items-center justify-center">
+          <span class="ico" data-ico="close"></span>
+        </button>
+      </div>
+      <div class="space-y-2 text-xs text-silver leading-relaxed">
+        <div class="p-3 rounded-xl bg-obsidian hairline">
+          <div class="font-medium text-ink mb-0.5">Android (Chrome / Edge)</div>
+          Tap the browser menu (<span class="text-ink">⋮</span>) and choose <span class="text-ink font-medium">Install app</span> or <span class="text-ink font-medium">Add to Home screen</span>.
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian hairline">
+          <div class="font-medium text-ink mb-0.5">iPhone / iPad (Safari)</div>
+          Tap the <span class="text-ink font-medium">Share</span> button below, scroll down, and tap <span class="text-ink font-medium">Add to Home Screen</span>.
+        </div>
+      </div>
+      <button data-close-modal="modal-install" class="w-full h-10 rounded-xl bg-ink text-obsidian hover:bg-white font-display text-xs font-bold">Got it</button>
     </div>
-    <div class="sheet-body" id="sheetBody"></div>
   </div>
 
-  <!-- TOAST -->
-  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  <div id="toast-stack" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] flex flex-col items-center gap-2 pointer-events-none w-[min(340px,calc(100vw-32px))]"></div>
 
   <script src="./app.js" defer></script>
 </body>
