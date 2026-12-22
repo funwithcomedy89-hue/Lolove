@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Saamera — From Sudhir</title>
+
+  <!-- Modern Editorial & Geometric Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-pearl: #FCF9F7;
+      --bg-blush: #FFF0F3;
+      --bg-lavender: #F4F0FF;
+      --card-white: #FFFFFF;
+      --rose-coral: #FF4D79;
+      --soft-peach: #FF8FA3;
+      --ink-plum: #23192D;
+      --ink-mauve: #6E5D75;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink-plum);
+      background-color: var(--bg-pearl);
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(255, 240, 243, 0.95) 0%, transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(244, 240, 255, 0.92) 0%, transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(255, 240, 243, 0.85) 0%, transparent 50%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-accent {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+    }
+
+    /* Ambient 2D Canvas Layer (Zero pointer interference) */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Claymorphic & Frosted Glass Surfaces */
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(35, 25, 45, 0.07);
+      box-shadow:
+        0 6px 20px -6px rgba(110, 93, 117, 0.12),
+        0 1px 2px rgba(35, 25, 45, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .clay-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid rgba(255, 77, 121, 0.11);
+      box-shadow:
+        0 24px 56px -16px rgba(110, 93, 117, 0.16),
+        0 8px 20px -8px rgba(255, 77, 121, 0.08),
+        inset 0 2px 6px rgba(255, 255, 255, 1);
+    }
+
+    .btn-coral {
+      background: linear-gradient(135deg, #FF658B 0%, #FF4D79 55%, #FF7B9C 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 14px 28px -8px rgba(255, 77, 121, 0.42),
+        0 4px 12px -2px rgba(255, 77, 121, 0.22),
+        inset 0 2px 4px rgba(255, 255, 255, 0.42);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .btn-coral:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 18px 34px -8px rgba(255, 77, 121, 0.5),
+        0 6px 14px -2px rgba(255, 77, 121, 0.26),
+        inset 0 2px 5px rgba(255, 255, 255, 0.5);
+    }
+    .btn-coral:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .btn-soft {
+      background: #FFFFFF;
+      color: var(--ink-plum);
+      border: 1px solid rgba(35, 25, 45, 0.1);
+      box-shadow:
+        0 8px 20px -6px rgba(110, 93, 117, 0.14),
+        inset 0 2px 4px rgba(255, 255, 255, 1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+    .btn-soft:hover {
+      background: #FFF7F9;
+    }
+
+    /* Chapter Transitions */
+    .chapter {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chapter.active {
+      display: flex;
+    }
+    .chapter.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Chapter 1: Claymorphic Heart Core */
+    .heart-core {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FFF0F3 45%, #FFD6E0 100%);
+      box-shadow:
+        0 20px 42px -12px rgba(255, 77, 121, 0.34),
+        0 6px 16px -4px rgba(110, 93, 117, 0.12),
+        inset 0 4px 10px rgba(255, 255, 255, 0.95),
+        inset 0 -6px 14px rgba(255, 77, 121, 0.18);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .heart-core.holding {
+      transform: scale(0.94);
+    }
+    @keyframes gentleBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes fastBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .heart-icon-idle {
+      animation: gentleBeat 2.1s ease-in-out infinite;
+    }
+    .heart-icon-hold {
+      animation: fastBeat 0.42s ease-in-out infinite;
+    }
+
+    /* Chapter 2: Pop the Gussa Bubbles */
+    #bubbleArena {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 240, 243, 0.52) 55%, rgba(244, 240, 255, 0.65) 100%);
+      border: 1px solid rgba(255, 77, 121, 0.14);
+      box-shadow:
+        inset 0 2px 14px rgba(255, 255, 255, 0.9),
+        0 18px 40px -16px rgba(110, 93, 117, 0.14);
+    }
+
+    .gussa-bubble {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 9999px;
+      font-weight: 700;
+      color: var(--ink-plum);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 12px 24px -8px rgba(110, 93, 117, 0.18),
+        inset 0 4px 10px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 12px rgba(255, 77, 121, 0.14);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+      will-change: transform;
+    }
+    .gussa-bubble.popped {
+      transform: scale(1.42) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -9px, 0); }
+    }
+
+    /* Chapter 3: 3D Stacked Card Deck */
+    .deck-stage {
+      perspective: 1100px;
+      touch-action: pan-y;
+    }
+    .note-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 2rem;
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 77, 121, 0.14);
+      box-shadow:
+        0 24px 48px -16px rgba(110, 93, 117, 0.18),
+        0 6px 16px -6px rgba(255, 77, 121, 0.08),
+        inset 0 2px 4px rgba(255, 255, 255, 1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      will-change: transform, opacity;
+    }
+    .note-card:active {
+      cursor: grabbing;
+    }
+    .note-card.dragging {
+      transition: none !important;
+    }
+
+    /* Chapter 4: Treaty Stamp Animation */
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-11deg); opacity: 1; }
+    }
+    .stamp-active {
+      display: flex !important;
+      animation: stampSlam 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Chapter 5: Bespoke Animated SVG Sticker Keyframes */
+    @keyframes cozySway {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-3px) rotate(1.2deg) scale(1.015); }
+    }
+    @keyframes squeezeTight {
+      0% { transform: scale(1, 1); }
+      35% { transform: scale(0.91, 1.07) translateY(3px); }
+      70% { transform: scale(1.06, 0.96) translateY(-2px); }
+      100% { transform: scale(1, 1); }
+    }
+    @keyframes kissFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.02); }
+    }
+    @keyframes kissLean {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.08) rotate(-2deg); }
+      75% { transform: scale(0.98) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes heartRise {
+      0% { transform: translateY(5px) scale(0.75); opacity: 0; }
+      45% { opacity: 1; }
+      100% { transform: translateY(-16px) scale(1.1); opacity: 0; }
+    }
+    @keyframes muahPop {
+      0% { transform: translate(-50%, 6px) scale(0.6) rotate(-8deg); opacity: 0; }
+      25% { transform: translate(-50%, -10px) scale(1.12) rotate(-4deg); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(0.95) rotate(6deg); opacity: 0; }
+    }
+
+    .anim-cozy-sway {
+      animation: cozySway 3.1s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .anim-squeeze {
+      animation: squeezeTight 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center bottom;
+    }
+    .anim-kiss-float {
+      animation: kissFloat 2.9s ease-in-out infinite;
+      transform-origin: center center;
+    }
+    .anim-kiss-lean {
+      animation: kissLean 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+    .anim-heart-a { animation: heartRise 2.2s ease-in-out infinite; }
+    .anim-heart-b { animation: heartRise 2.2s ease-in-out 0.75s infinite; }
+    .anim-heart-c { animation: heartRise 2.2s ease-in-out 1.45s infinite; }
+
+    .muah-float {
+      position: absolute;
+      left: 50%;
+      top: 26%;
+      pointer-events: none;
+      animation: muahPop 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .sticker-card {
+      background: linear-gradient(170deg, #FFFFFF 0%, #FFF7F9 100%);
+      border: 1px solid rgba(255, 77, 121, 0.14);
+      box-shadow:
+        0 18px 36px -14px rgba(110, 93, 117, 0.16),
+        0 4px 12px -4px rgba(255, 77, 121, 0.08),
+        inset 0 2px 5px rgba(255, 255, 255, 1);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+    }
+    .sticker-card:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 24px 44px -14px rgba(255, 77, 121, 0.22),
+        inset 0 2px 5px rgba(255, 255, 255, 1);
+    }
+    .sticker-card:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="selection:bg-[#FFD6E0] selection:text-[#23192D]">
+
+  <!-- Lightweight 60fps DPR-Capped Ambient Ripple & Sparkle Canvas -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Top Header: 5-Pill Step Progress + Sound Toggle -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-7 pt-4 sm:pt-5 pointer-events-none">
+    <!-- Subtle Monogram Badge -->
+    <div class="glass-pill pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full">
+      <svg class="w-3.5 h-3.5 text-[#FF4D79]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span class="text-xs font-bold tracking-tight text-[#23192D]">S &amp; S</span>
+    </div>
+
+    <!-- 5 Subtle Progress Pills -->
+    <nav aria-label="Story progress" class="glass-pill pointer-events-auto flex items-center gap-1.5 px-3 py-2 rounded-full">
+      <span data-step-pill="1" class="h-1.5 w-6 rounded-full bg-[#FF4D79] transition-all duration-300"></span>
+      <span data-step-pill="2" class="h-1.5 w-2.5 rounded-full bg-[#23192D]/15 transition-all duration-300"></span>
+      <span data-step-pill="3" class="h-1.5 w-2.5 rounded-full bg-[#23192D]/15 transition-all duration-300"></span>
+      <span data-step-pill="4" class="h-1.5 w-2.5 rounded-full bg-[#23192D]/15 transition-all duration-300"></span>
+      <span data-step-pill="5" class="h-1.5 w-2.5 rounded-full bg-[#23192D]/15 transition-all duration-300"></span>
+    </nav>
+
+    <!-- Sound Toggle Button -->
+    <button id="soundToggleBtn" type="button" aria-label="Toggle soft chime sound" class="glass-pill pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#6E5D75] hover:text-[#23192D] active:scale-95 transition">
+      <svg id="soundOnIcon" class="w-4 h-4 text-[#FF4D79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <svg id="soundOffIcon" class="w-4 h-4 text-[#6E5D75] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <span id="soundLabel" class="hidden sm:inline">Sound</span>
+    </button>
+  </header>
+
+  <!-- Main Centered Stage -->
+  <main class="relative z-10 w-full min-h-[100dvh] flex items-center justify-center px-4 pt-20 pb-10 sm:px-6">
+
+    <!-- =====================================================================
+         CHAPTER 1: HOLD TO UNLOCK (Tactile Intro)
+         ===================================================================== -->
+    <section id="chapter1" class="chapter active visible flex-col items-center text-center w-full max-w-lg mx-auto">
+      <div class="glass-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5">
+        <span class="w-2 h-2 rounded-full bg-[#FF4D79] animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-semibold text-[#6E5D75] tracking-tight">Sudhir ne banaya hai, sirf Saamera ke liye</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#23192D] leading-[1.14]">
+        Hey <span class="font-serif-accent font-normal text-[#FF4D79] text-4xl sm:text-6xl">Saamera,</span><br />
+        maine internet pe ye chhota sa corner sirf tumhe sorry bolne ke liye banaya hai.
+      </h1>
+
+      <p class="mt-3.5 text-sm sm:text-base text-[#6E5D75] font-medium max-w-sm">
+        Thoda saans lo, neeche wale dil ko dabaye rakho, aur mujhe sab theek karne do.
+      </p>
+
+      <!-- Glossy Claymorphic Heart Core + Circular Progress Ring -->
+      <div class="relative mt-9 mb-6 flex items-center justify-center">
+        <svg class="w-44 h-44 sm:w-48 sm:h-48 -rotate-90 pointer-events-none" viewBox="0 0 180 180" aria-hidden="true">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="rgba(255, 77, 121, 0.14)" stroke-width="6" />
+          <circle id="holdProgressRing" cx="90" cy="90" r="78" fill="none" stroke="url(#coralRingGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="490.09" />
+          <defs>
+            <linearGradient id="coralRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF8FA3" />
+              <stop offset="55%" stop-color="#FF4D79" />
+              <stop offset="100%" stop-color="#C084FC" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <button id="heartHoldBtn" type="button" aria-label="Press and hold for 2 seconds to unlock" class="heart-core absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center cursor-pointer focus:outline-none">
+          <svg id="heartCoreIcon" class="w-14 h-14 sm:w-16 sm:h-16 text-[#FF4D79] drop-shadow-sm heart-icon-idle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </button>
+      </div>
+
+      <p id="holdHintText" class="text-xs sm:text-sm font-semibold text-[#6E5D75] tracking-wide">
+        2 second tak dabaye rakho
+      </p>
+    </section>
+
+    <!-- =====================================================================
+         CHAPTER 2: POP THE GUSSA (Interactive Physics Stress-Relief Mini-Game)
+         ===================================================================== -->
+    <section id="chapter2" class="chapter flex-col items-center w-full max-w-xl mx-auto">
+      <div class="text-center mb-4">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#FF4D79]">Step 01 · Gussa Nikaalo</span>
+        <h2 class="mt-1 text-2xl sm:text-4xl font-extrabold tracking-tight text-[#23192D]">
+          Pehle apna saara <span class="font-serif-accent font-normal text-[#FF4D79] text-3xl sm:text-5xl">gussa</span> nikaal do.
+        </h2>
+        <p class="mt-1.5 text-xs sm:text-sm text-[#6E5D75] font-medium">
+          Bubbles pe tap ya slide karke meri saari galtiyan phod do.
+        </p>
+      </div>
+
+      <!-- Live Gussa Meter -->
+      <div class="w-full glass-pill rounded-2xl px-4 py-3 mb-4">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-[#23192D]">Gussa Meter</span>
+          <span id="gussaPercent" class="text-[#FF4D79]">100%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[#23192D]/[0.07] overflow-hidden">
+          <div id="gussaBar" class="h-full rounded-full bg-gradient-to-r from-[#FF8FA3] via-[#FF4D79] to-[#A78BFA] transition-all duration-300 ease-out" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Frosted-Glass Interactive Bubble Arena -->
+      <div id="bubbleArena" class="relative w-full h-[330px] sm:h-[360px] rounded-[2rem] overflow-hidden">
+        <!-- Bubbles injected dynamically by JS -->
+
+        <!-- Completion Overlay inside Arena -->
+        <div id="gussaDoneOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 opacity-0 pointer-events-none transition-all duration-500 scale-95">
+          <div class="w-12 h-12 rounded-2xl bg-[#FFF0F3] border border-[#FFD6E0] flex items-center justify-center mb-3">
+            <svg class="w-6 h-6 text-[#FF4D79]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <p class="text-lg sm:text-xl font-extrabold text-[#23192D]">
+            Mera ego officially delete ho gaya.
+          </p>
+          <p class="mt-1 text-sm text-[#6E5D75] font-medium">
+            Ab ye padho, Saamera...
+          </p>
+          <button id="toChapter3Btn" type="button" class="btn-coral mt-5 px-7 py-3 rounded-full text-sm font-bold inline-flex items-center gap-2">
+            <span>Mere Notes Padho</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle fallback skip link -->
+      <div class="mt-3 w-full flex justify-end px-1">
+        <button id="skipChapter2Btn" type="button" class="text-xs font-semibold text-[#6E5D75]/75 hover:text-[#FF4D79] transition">
+          Next &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CHAPTER 3: FOUR HONEST NOTES (Swipeable 3D Stacked Card Deck)
+         ===================================================================== -->
+    <section id="chapter3" class="chapter flex-col items-center w-full max-w-md mx-auto">
+      <div class="text-center mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#FF4D79]">Step 02 · Sudhir ki taraf se</span>
+        <h2 class="mt-1 text-2xl sm:text-4xl font-extrabold tracking-tight text-[#23192D]">
+          Koi bahana nahi. Sirf <span class="font-serif-accent font-normal text-[#FF4D79] text-3xl sm:text-5xl">sach.</span>
+        </h2>
+        <p class="mt-1.5 text-xs sm:text-sm text-[#6E5D75] font-medium">
+          Cards swipe karo ya next pe tap karke chaaron notes padho.
+        </p>
+      </div>
+
+      <!-- 3D Stacked Card Deck Container -->
+      <div id="deckStage" class="deck-stage relative w-full h-[290px] sm:h-[310px] mb-7">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Deck Navigation Controls -->
+      <div class="flex items-center justify-center gap-3 w-full">
+        <button id="prevNoteBtn" type="button" aria-label="Previous note" class="btn-soft w-12 h-12 rounded-full flex items-center justify-center text-[#23192D] disabled:opacity-35 disabled:pointer-events-none">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button id="nextNoteBtn" type="button" class="btn-coral flex-1 max-w-[240px] py-3.5 px-6 rounded-full font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2">
+          <span id="nextNoteLabel">Agla Note</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CHAPTER 4: OFFICIAL PEACE TREATY (Playful Forgiveness Moment)
+         ===================================================================== -->
+    <section id="chapter4" class="chapter flex-col items-center w-full max-w-lg mx-auto">
+      <div class="clay-card relative w-full rounded-[2.2rem] p-6 sm:p-8 overflow-hidden">
+        <!-- Decorative Top Rose-Coral Accent Line -->
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FF8FA3] via-[#FF4D79] to-[#C084FC]"></div>
+
+        <!-- Animated APPROVED Stamp (Hidden until Forgive is tapped) -->
+        <div id="treatyStamp" class="hidden absolute top-6 right-5 sm:top-7 sm:right-7 z-20 items-center gap-1.5 px-3.5 py-1.5 rounded-xl border-2 border-[#FF4D79] bg-[#FFF0F3]/95 text-[#FF4D79] font-extrabold text-xs sm:text-sm tracking-wider shadow-sm">
+          <span>APPROVED</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FF4D79] mb-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>Official Peace Treaty</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#23192D]">
+          Saamera &amp; Sudhir <span class="font-serif-accent font-normal text-[#FF4D79]">Agreement</span>
+        </h2>
+
+        <!-- Treaty Metadata -->
+        <div class="mt-4 grid grid-cols-2 gap-2.5 text-left">
+          <div class="rounded-2xl bg-[#FCF9F7] border border-[#23192D]/[0.06] p-3">
+            <div class="text-[11px] font-semibold text-[#6E5D75] uppercase tracking-wider">Parties</div>
+            <div class="mt-0.5 text-sm font-bold text-[#23192D]">Saamera &amp; Sudhir</div>
+          </div>
+          <div class="rounded-2xl bg-[#FFF0F3]/65 border border-[#FF4D79]/15 p-3">
+            <div class="text-[11px] font-semibold text-[#6E5D75] uppercase tracking-wider">Status</div>
+            <div id="treatyStatusText" class="mt-0.5 text-sm font-bold text-[#FF4D79]">Saamera ki smile ka intezaar</div>
+          </div>
+        </div>
+
+        <!-- Terms List -->
+        <div class="mt-4 rounded-2xl bg-[#F4F0FF]/55 border border-[#23192D]/[0.05] p-4 space-y-2 text-xs sm:text-sm font-semibold text-[#23192D]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-white text-[#FF4D79] flex items-center justify-center text-[11px] font-extrabold shadow-sm shrink-0">1</span>
+            <span>Unlimited patience aur pyaar</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-white text-[#FF4D79] flex items-center justify-center text-[11px] font-extrabold shadow-sm shrink-0">2</span>
+            <span>Jab chaho tab extra tight hugs</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-white text-[#FF4D79] flex items-center justify-center text-[11px] font-extrabold shadow-sm shrink-0">3</span>
+            <span>Aage se saari silly ladaiyan Sudhir hi haarega</span>
+          </div>
+        </div>
+
+        <!-- Generous Bounded Interaction Zone for Forgive + Dodging Still Mad -->
+        <div id="treatyZone" class="relative mt-5 w-full h-36 sm:h-32 rounded-2xl bg-[#FCF9F7]/80 border border-dashed border-[#FF4D79]/20 overflow-hidden">
+          <!-- Primary Forgive Button (Fixed cleanly on the left/top-center) -->
+          <button id="forgiveBtn" type="button" class="btn-coral absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 px-6 py-3.5 rounded-full font-bold text-sm sm:text-base z-10 whitespace-nowrap">
+            Maaf Kar Diya
+          </button>
+
+          <!-- Secondary Dodging Button -->
+          <button id="stillMadBtn" type="button" class="btn-soft absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 px-5 py-3 rounded-full font-bold text-xs sm:text-sm text-[#6E5D75] z-10 whitespace-nowrap transition-all duration-300 ease-out">
+            Abhi Gussa
+          </button>
+        </div>
+
+        <!-- Witty Persuasion Line -->
+        <p id="persuasionText" class="mt-3 text-center text-xs sm:text-sm font-semibold text-[#6E5D75] min-h-[20px]">
+          Soch samajh ke choose karna, Saamera...
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CHAPTER 5: THE FINALE — "Idhar Aao, Saamera" (Custom Interactive SVG Stickers)
+         ===================================================================== -->
+    <section id="chapter5" class="chapter flex-col items-center text-center w-full max-w-2xl mx-auto">
+      <div class="glass-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-3">
+        <svg class="w-3.5 h-3.5 text-[#FF4D79]" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="text-xs font-bold text-[#FF4D79] tracking-tight">Idhar Aao, Saamera</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#23192D]">
+        Mujhe maaf karne ke liye thank you, <span class="font-serif-accent font-normal text-[#FF4D79] text-3xl sm:text-5xl">Saamera.</span>
+      </h2>
+      <p class="mt-1.5 text-xs sm:text-sm text-[#6E5D75] font-medium">
+        Neeche stickers pe tap karo — aur screen pe kahin bhi slide karke dekho.
+      </p>
+
+      <!-- TWO BESPOKE INTERACTIVE ANIMATED SVG STICKER CARDS -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full">
+
+        <!-- STICKER CARD 1: TIGHT HUG -->
+        <button id="hugStickerCard" type="button" class="sticker-card relative rounded-[2rem] p-5 flex flex-col items-center text-center cursor-pointer focus:outline-none overflow-hidden">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#6E5D75]">Aur Tight Hug ke liye tap karo</span>
+            <span id="hugCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#FFF0F3] text-[#FF4D79] text-[11px] font-extrabold">Tight Hugs: 0</span>
+          </div>
+
+          <!-- Custom Hand-Crafted Chibi Tight Bear-Hug SVG -->
+          <svg id="hugSvg" class="w-44 h-40 sm:w-48 sm:h-44 overflow-visible my-1" viewBox="0 0 200 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Tight Hug Chibi Sticker">
+            <!-- Soft Ground Shadow -->
+            <ellipse cx="100" cy="158" rx="64" ry="10" fill="#FFD6E0" opacity="0.55"/>
+
+            <!-- Floating Mini Hearts -->
+            <g class="anim-heart-a">
+              <path d="M100 26 C100 20, 91 19, 91 25 C91 30, 100 36, 100 36 C100 36, 109 30, 109 25 C109 19, 100 20, 100 26 Z" fill="#FF4D79"/>
+            </g>
+            <g class="anim-heart-b">
+              <path d="M54 40 C54 36.5, 48.5 36, 48.5 39.5 C48.5 43, 54 47, 54 47 C54 47, 59.5 43, 59.5 39.5 C59.5 36, 54 36.5, 54 40 Z" fill="#C084FC"/>
+            </g>
+            <g class="anim-heart-c">
+              <path d="M148 38 C148 34.5, 142.5 34, 142.5 37.5 C142.5 41, 148 45, 148 45 C148 45, 153.5 41, 153.5 37.5 C153.5 34, 148 34.5, 148 38 Z" fill="#FF8FA3"/>
+            </g>
+
+            <!-- Cozy Hugging Couple Group -->
+            <g id="hugCoupleGroup" class="anim-cozy-sway">
+              <!-- Boy (Left - Sudhir) Sweater Body -->
+              <path d="M44 134 C44 102, 58 92, 78 92 C96 92, 106 104, 106 134 C106 149, 94 155, 75 155 C56 155, 44 149, 44 134 Z" fill="#E9D5FF" stroke="#23192D" stroke-width="2.8" stroke-linejoin="round"/>
+              <!-- Girl (Right - Saamera) Sweater Body -->
+              <path d="M94 134 C94 104, 104 92, 122 92 C142 92, 156 102, 156 134 C156 149, 144 155, 125 155 C106 155, 94 149, 94 134 Z" fill="#FFD6E0" stroke="#23192D" stroke-width="2.8" stroke-linejoin="round"/>
+
+              <!-- Girl Long Soft Hair Back -->
+              <path d="M100 72 C100 44, 154 44, 156 76 C158 98, 156 116, 148 122 C136 124, 108 118, 102 106 Z" fill="#3B2846" stroke="#23192D" stroke-width="2.6"/>
+
+              <!-- Boy Head (Leaning in right) -->
+              <circle cx="77" cy="77" r="28" fill="#FFE8DC" stroke="#23192D" stroke-width="2.8"/>
+              <!-- Boy Soft Messy Hair -->
+              <path d="M49 74 C49 52, 66 44, 82 46 C96 48, 104 58, 104 71 C96 63, 86 60, 77 63 C72 58, 60 62, 49 74 Z" fill="#2B1F36" stroke="#23192D" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Boy Happy Closed Eyes & Blush -->
+              <path d="M64 78 Q68 73 72 78" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <path d="M82 78 Q86 73 90 78" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="62" cy="84" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.78"/>
+              <ellipse cx="90" cy="84" rx="5.5" ry="3.2" fill="#FF8FA3" opacity="0.78"/>
+              <path d="M74 84 Q78 88 82 84" stroke="#23192D" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+              <!-- Girl Head (Squished close against his cheek) -->
+              <circle cx="122" cy="79" r="27" fill="#FFE8DC" stroke="#23192D" stroke-width="2.8"/>
+              <!-- Girl Soft Bangs & Hair Clip -->
+              <path d="M96 74 C98 54, 114 48, 130 50 C143 52, 149 62, 149 75 C140 66, 130 63, 121 67 C114 62, 104 65, 96 74 Z" fill="#3B2846" stroke="#23192D" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="141" cy="64" r="4" fill="#FF4D79" stroke="#FFFFFF" stroke-width="1.5"/>
+              <!-- Girl Happy Closed Eyes & Blush -->
+              <path d="M108 80 Q112 75 116 80" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <path d="M126 80 Q130 75 134 80" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="107" cy="86" rx="5.5" ry="3.2" fill="#FF6B8B" opacity="0.82"/>
+              <ellipse cx="135" cy="86" rx="5.5" ry="3.2" fill="#FF6B8B" opacity="0.82"/>
+              <path d="M117 86 Q121 90 125 86" stroke="#23192D" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+              <!-- Tightly Locked Wrapping Arms -->
+              <path d="M62 118 C82 112, 112 112, 128 122 C133 125, 130 134, 122 132 C106 128, 82 128, 64 130" fill="#E9D5FF" stroke="#23192D" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M138 118 C118 112, 88 112, 72 122 C67 125, 70 134, 78 132 C94 128, 118 128, 136 130" fill="#FFD6E0" stroke="#23192D" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Cute Little Hands Holding Tight -->
+              <circle cx="126" cy="126" r="5.5" fill="#FFE8DC" stroke="#23192D" stroke-width="2.3"/>
+              <circle cx="74" cy="126" r="5.5" fill="#FFE8DC" stroke="#23192D" stroke-width="2.3"/>
+            </g>
+          </svg>
+
+          <span class="text-sm font-extrabold text-[#23192D]">Tight Bear Hug</span>
+          <span class="text-xs text-[#6E5D75] mt-0.5">Kabhi nahi chhodunga</span>
+        </button>
+
+        <!-- STICKER CARD 2: SWEET LIPS KISS -->
+        <button id="kissStickerCard" type="button" class="sticker-card relative rounded-[2rem] p-5 flex flex-col items-center text-center cursor-pointer focus:outline-none overflow-hidden">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#6E5D75]">Lips Kiss ke liye tap karo</span>
+            <span id="kissCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#FFF0F3] text-[#FF4D79] text-[11px] font-extrabold">Kisses Sent: 0</span>
+          </div>
+
+          <!-- Custom Hand-Crafted Chibi Sweet Lips Kiss SVG -->
+          <svg id="kissSvg" class="w-44 h-40 sm:w-48 sm:h-44 overflow-visible my-1" viewBox="0 0 200 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sweet Lips Kiss Chibi Sticker">
+            <!-- Soft Ground Shadow -->
+            <ellipse cx="100" cy="158" rx="60" ry="10" fill="#FFD6E0" opacity="0.55"/>
+
+            <!-- Shimmering Coral Heart Sparks above Lips -->
+            <g class="anim-heart-a">
+              <path d="M100 28 C100 21, 90 20, 90 27 C90 33, 100 39, 100 39 C100 39, 110 33, 110 27 C110 20, 100 21, 100 28 Z" fill="#FF4D79"/>
+            </g>
+            <g class="anim-heart-b">
+              <path d="M74 42 L76 47 L81 49 L76 51 L74 56 L72 51 L67 49 L72 47 Z" fill="#FF8FA3"/>
+            </g>
+            <g class="anim-heart-c">
+              <path d="M126 40 L128 45 L133 47 L128 49 L126 54 L124 49 L119 47 L124 45 Z" fill="#C084FC"/>
+            </g>
+
+            <!-- Tender Kissing Couple Group -->
+            <g id="kissCoupleGroup" class="anim-kiss-float">
+              <!-- Soft Rosy Glow Behind Kiss -->
+              <circle cx="100" cy="86" r="36" fill="#FFE4EC" opacity="0.72"/>
+
+              <!-- Boy Body (Left) -->
+              <path d="M46 138 C48 108, 62 98, 82 98 C96 98, 103 108, 103 138 C103 150, 92 155, 74 155 C56 155, 45 150, 46 138 Z" fill="#E9D5FF" stroke="#23192D" stroke-width="2.8"/>
+              <!-- Girl Body (Right) -->
+              <path d="M97 138 C97 108, 104 98, 118 98 C138 98, 152 108, 154 138 C155 150, 144 155, 126 155 C108 155, 97 150, 97 138 Z" fill="#FFD6E0" stroke="#23192D" stroke-width="2.8"/>
+
+              <!-- Girl Flowing Hair Back -->
+              <path d="M108 70 C112 44, 158 46, 158 80 C158 102, 154 118, 146 124 C134 124, 112 116, 108 102 Z" fill="#3B2846" stroke="#23192D" stroke-width="2.6"/>
+
+              <!-- Boy Head (Profile leaning right toward her) -->
+              <circle cx="76" cy="80" r="27" fill="#FFE8DC" stroke="#23192D" stroke-width="2.8"/>
+              <path d="M49 77 C49 54, 66 47, 83 49 C96 51, 103 61, 102 72 C94 64, 84 62, 74 66 C68 61, 57 66, 49 77 Z" fill="#2B1F36" stroke="#23192D" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Boy Closed Happy Curved Eye & Deep Blush -->
+              <path d="M77 78 Q82 73 87 78" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="82" cy="86" rx="6" ry="3.6" fill="#FF8FA3" opacity="0.85"/>
+
+              <!-- Girl Head (Profile leaning left toward him) -->
+              <circle cx="124" cy="80" r="27" fill="#FFE8DC" stroke="#23192D" stroke-width="2.8"/>
+              <path d="M98 72 C97 58, 109 49, 127 50 C143 51, 151 62, 151 77 C142 66, 131 63, 122 67 C115 62, 105 64, 98 72 Z" fill="#3B2846" stroke="#23192D" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="141" cy="65" r="4" fill="#FF4D79" stroke="#FFFFFF" stroke-width="1.5"/>
+              <!-- Girl Closed Happy Curved Eye & Deep Blush -->
+              <path d="M113 78 Q118 73 123 78" stroke="#23192D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <ellipse cx="118" cy="86" rx="6" ry="3.6" fill="#FF6B8B" opacity="0.88"/>
+
+              <!-- Tender Lips Meeting in Center with Coral Kiss Glow -->
+              <circle cx="100" cy="89" r="6.5" fill="#FF4D79" opacity="0.22"/>
+              <path d="M95 88 Q98 85 100 88 Q102 85 105 88 Q100 94 95 88 Z" fill="#FF4D79"/>
+
+              <!-- Gentle Hands Holding Each Other's Cheeks/Hands -->
+              <path d="M76 120 Q100 112 124 120" stroke="#23192D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <circle cx="94" cy="118" r="5" fill="#FFE8DC" stroke="#23192D" stroke-width="2.2"/>
+              <circle cx="106" cy="118" r="5" fill="#FFE8DC" stroke="#23192D" stroke-width="2.2"/>
+            </g>
+          </svg>
+
+          <span class="text-sm font-extrabold text-[#23192D]">Sweet Lips Kiss</span>
+          <span class="text-xs text-[#6E5D75] mt-0.5">Mera saara pyaar sirf tumhare liye</span>
+        </button>
+      </div>
+
+      <!-- Heartfelt Closing Signature & Replay -->
+      <div class="mt-7 flex flex-col items-center gap-3">
+        <p class="font-serif-accent text-2xl sm:text-3xl text-[#23192D]">
+          Hamesha tumhara, <span class="text-[#FF4D79]">Sudhir</span>
+        </p>
+        <button id="replayAllBtn" type="button" class="glass-pill px-4 py-2 rounded-full text-xs font-semibold text-[#6E5D75] hover:text-[#23192D] active:scale-95 transition inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Phir se dekho</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     *  FOR SAAMERA — FROM SUDHIR
+     *  Zero-Lag 60fps Ambient Canvas + Web Audio Kalimba + 5-Chapter Engine
+     * =========================================================================
+     */
+
+    // =========================================================================
+    //  1. WEB AUDIO API — GENTLE KALIMBA / CHIME SYNTHESIZER
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration = 0.45, volume = 0.08, delay = 0) {
+        const audio = ensureCtx();
+        if (!audio) return;
+        const now = audio.currentTime + delay;
+
+        const osc = audio.createOscillator();
+        const overtone = audio.createOscillator();
+        const gain = audio.createGain();
+        const overGain = audio.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.exponentialRampToValueAtTime(volume * 0.22, now + 0.01);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        gain.connect(audio.destination);
+        overGain.connect(audio.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 0.05);
+        overtone.stop(now + duration + 0.05);
+      }
+
+      return {
+        isMuted: () => muted,
+        toggle() {
+          muted = !muted;
+          if (!muted) playTone(523.25, 0.3, 0.06);
+          return muted;
+        },
+        note: playTone,
+        chord(freqs, duration = 0.9, volume = 0.065) {
+          freqs.forEach((f, i) => playTone(f, duration, volume, i * 0.055));
+        }
+      };
+    })();
+
+    // Sound Toggle UI
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
+    soundToggleBtn.addEventListener('click', () => {
+      const isMuted = SoundFX.toggle();
+      soundOnIcon.classList.toggle('hidden', isMuted);
+      soundOffIcon.classList.toggle('hidden', !isMuted);
+    });
+
+    // =========================================================================
+    //  2. LIGHTWEIGHT DPR-CAPPED (MAX 2) AMBIENT RIPPLE & SPARKLE CANVAS
+    // =========================================================================
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx2d = canvas.getContext('2d');
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const ripples = [];
+    const particles = [];
+    const PALETTE = ['#FF4D79', '#FF8FA3', '#C084FC', '#FBBF24', '#FDA4AF'];
+
+    function resizeCanvas() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnRipple(x, y, maxR = 110, color = 'rgba(255, 77, 121, 0.32)', lineWidth = 2) {
+      if (ripples.length > 28) ripples.shift();
+      ripples.push({ x, y, r: 8, maxR, alpha: 0.75, color, lineWidth });
+    }
+
+    function spawnBurst(x, y, count = 16, hearts = false) {
+      for (let i = 0; i < count; i++) {
+        if (particles.length > 90) particles.shift();
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = 1.6 + Math.random() * 3.8;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (hearts ? 1.4 : 0.6),
+          size: hearts ? (6 + Math.random() * 5) : (3 + Math.random() * 4),
+          alpha: 1,
+          decay: 0.016 + Math.random() * 0.014,
+          color: PALETTE[i % PALETTE.length],
+          heart: hearts
+        });
+      }
+    }
+
+    function drawMiniHeart(c, x, y, s, color, alpha) {
+      c.save();
+      c.globalAlpha = Math.max(0, alpha);
+      c.fillStyle = color;
+      c.translate(x, y);
+      c.beginPath();
+      c.moveTo(0, s * 0.3);
+      c.bezierCurveTo(-s * 0.6, -s * 0.3, -s, s * 0.3, 0, s);
+      c.bezierCurveTo(s, s * 0.3, s * 0.6, -s * 0.3, 0, s * 0.3);
+      c.fill();
+      c.restore();
+    }
+
+    function animateCanvas() {
+      requestAnimationFrame(animateCanvas);
+      ctx2d.clearRect(0, 0, cw, ch);
+
+      // Update & draw pastel water-wave ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += (rp.maxR - rp.r) * 0.085 + 0.9;
+        rp.alpha *= 0.945;
+        if (rp.alpha < 0.02 || rp.r >= rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx2d.save();
+        ctx2d.beginPath();
+        ctx2d.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx2d.strokeStyle = rp.color;
+        ctx2d.globalAlpha = rp.alpha;
+        ctx2d.lineWidth = rp.lineWidth;
+        ctx2d.stroke();
+        ctx2d.restore();
+      }
+
+      // Update & draw sparkle/confetti particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055; // soft gravity
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0.02) {
+          particles.splice(i, 1);
+          continue;
+        }
+        if (p.heart) {
+          drawMiniHeart(ctx2d, p.x, p.y, p.size, p.color, p.alpha);
+        } else {
+          ctx2d.save();
+          ctx2d.globalAlpha = p.alpha;
+          ctx2d.fillStyle = p.color;
+          ctx2d.beginPath();
+          ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        }
+      }
+    }
+    requestAnimationFrame(animateCanvas);
+
+    // =========================================================================
+    //  3. CHAPTER NAVIGATION CONTROLLER
+    // =========================================================================
+    let activeChapter = 1;
+    const chapterEls = [1, 2, 3, 4, 5].map(n => document.getElementById(`chapter${n}`));
+    const stepPills = document.querySelectorAll('[data-step-pill]');
+
+    function goToChapter(num) {
+      if (num === activeChapter) return;
+      const prevEl = chapterEls[activeChapter - 1];
+      const nextEl = chapterEls[num - 1];
+
+      prevEl.classList.remove('visible');
+      setTimeout(() => {
+        prevEl.classList.remove('active');
+        nextEl.classList.add('active');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => nextEl.classList.add('visible'));
+        });
+      }, 280);
+
+      activeChapter = num;
+      stepPills.forEach((pill, idx) => {
+        if (idx + 1 === num) {
+          pill.className = 'h-1.5 w-6 rounded-full bg-[#FF4D79] transition-all duration-300';
+        } else if (idx + 1 < num) {
+          pill.className = 'h-1.5 w-2.5 rounded-full bg-[#FF8FA3] transition-all duration-300';
+        } else {
+          pill.className = 'h-1.5 w-2.5 rounded-full bg-[#23192D]/15 transition-all duration-300';
+        }
+      });
+
+      if (num === 2) initBubbles();
+      if (num === 3) renderDeck();
+      if (num === 4) resetTreaty();
+    }
+
+    // =========================================================================
+    //  CHAPTER 1: HOLD TO UNLOCK (2-Second Tactile Progress Ring)
+    // =========================================================================
+    const heartHoldBtn = document.getElementById('heartHoldBtn');
+    const heartCoreIcon = document.getElementById('heartCoreIcon');
+    const holdProgressRing = document.getElementById('holdProgressRing');
+    const holdHintText = document.getElementById('holdHintText');
+
+    const RING_CIRCUMFERENCE = 490.09;
+    let holdProgress = 0; // 0 to 1
+    let isHolding = false;
+    let holdUnlocked = false;
+    let lastHoldFrame = performance.now();
+    let lastChimeStep = 0;
+    let lastRippleStep = 0;
+    const HOLD_NOTES = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25];
+
+    function startHold(e) {
+      if (holdUnlocked) return;
+      if (e.type === 'touchstart') e.preventDefault();
+      isHolding = true;
+      heartHoldBtn.classList.add('holding');
+      heartCoreIcon.classList.remove('heart-icon-idle');
+      heartCoreIcon.classList.add('heart-icon-hold');
+      holdHintText.textContent = 'Dabaye rakho...';
+      SoundFX.note(349.23, 0.35, 0.06);
+    }
+
+    function endHold() {
+      if (!isHolding || holdUnlocked) return;
+      isHolding = false;
+      heartHoldBtn.classList.remove('holding');
+      heartCoreIcon.classList.remove('heart-icon-hold');
+      heartCoreIcon.classList.add('heart-icon-idle');
+      holdHintText.textContent = '2 second tak dabaye rakho';
+    }
+
+    heartHoldBtn.addEventListener('mousedown', startHold);
+    window.addEventListener('mouseup', endHold);
+    heartHoldBtn.addEventListener('mouseleave', endHold);
+    heartHoldBtn.addEventListener('touchstart', startHold, { passive: false });
+    heartHoldBtn.addEventListener('touchend', endHold);
+    heartHoldBtn.addEventListener('touchcancel', endHold);
+    heartHoldBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    function updateHoldLoop(now) {
+      requestAnimationFrame(updateHoldLoop);
+      const dt = Math.min((now - lastHoldFrame) / 1000, 0.05);
+      lastHoldFrame = now;
+
+      if (activeChapter !== 1 || holdUnlocked) return;
+
+      if (isHolding) {
+        holdProgress = Math.min(1, holdProgress + dt / 2.0);
+        const rect = heartHoldBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        // Ascending kalimba notes while holding
+        const chimeStep = Math.floor(holdProgress * HOLD_NOTES.length);
+        if (chimeStep > lastChimeStep && chimeStep <= HOLD_NOTES.length) {
+          lastChimeStep = chimeStep;
+          SoundFX.note(HOLD_NOTES[chimeStep - 1], 0.45, 0.065);
+        }
+
+        // Expanding pastel ripples while holding
+        const rippleStep = Math.floor(holdProgress * 7);
+        if (rippleStep > lastRippleStep) {
+          lastRippleStep = rippleStep;
+          spawnRipple(cx, cy, 150 + holdProgress * 110, 'rgba(255, 77, 121, 0.35)', 2.4);
+        }
+
+        if (holdProgress >= 1) {
+          holdUnlocked = true;
+          isHolding = false;
+          holdHintText.textContent = 'Saamera ke liye unlock ho gaya';
+          SoundFX.chord([523.25, 659.25, 783.99, 1046.5], 0.9, 0.07);
+          spawnRipple(cx, cy, 260, 'rgba(255, 77, 121, 0.45)', 3);
+          spawnBurst(cx, cy, 28, true);
+          setTimeout(() => goToChapter(2), 520);
+        }
+      } else if (holdProgress > 0) {
+        holdProgress = Math.max(0, holdProgress - dt * 1.4);
+        lastChimeStep = Math.floor(holdProgress * HOLD_NOTES.length);
+        lastRippleStep = Math.floor(holdProgress * 7);
+      }
+
+      holdProgressRing.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - holdProgress)).toFixed(2);
+    }
+    requestAnimationFrame(updateHoldLoop);
+
+    // =========================================================================
+    //  CHAPTER 2: POP THE GUSSA (Interactive Physics Mini-Game)
+    // =========================================================================
+    const bubbleArena = document.getElementById('bubbleArena');
+    const gussaBar = document.getElementById('gussaBar');
+    const gussaPercent = document.getElementById('gussaPercent');
+    const gussaDoneOverlay = document.getElementById('gussaDoneOverlay');
+    const toChapter3Btn = document.getElementById('toChapter3Btn');
+    const skipChapter2Btn = document.getElementById('skipChapter2Btn');
+
+    const GUSSA_LABELS = [
+      'Meri bewakoofi',
+      'Mood off karna',
+      'Meri zidd',
+      'Galat timing',
+      'Overthinking',
+      'Zero dimaag',
+      'Mera ego',
+      'Baat na sunna',
+      'Pareshan karna'
+    ];
+
+    const BUBBLE_GRADIENTS = [
+      'radial-gradient(circle at 30% 28%, #FFFFFF 0%, #FFE4EC 55%, #FFC2D4 100%)',
+      'radial-gradient(circle at 30% 28%, #FFFFFF 0%, #F3E8FF 55%, #DDD6FE 100%)',
+      'radial-gradient(circle at 30% 28%, #FFFFFF 0%, #FFEDD5 55%, #FED7AA 100%)',
+      'radial-gradient(circle at 30% 28%, #FFFFFF 0%, #FCE7F3 55%, #FBCFE8 100%)'
+    ];
+
+    const POP_NOTES = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66];
+    let poppedCount = 0;
+    let bubbleEls = [];
+
+    function initBubbles() {
+      // Remove existing bubbles
+      bubbleEls.forEach(el => el.remove());
+      bubbleEls = [];
+      poppedCount = 0;
+      updateGussaMeter();
+      gussaDoneOverlay.style.opacity = '0';
+      gussaDoneOverlay.style.pointerEvents = 'none';
+      gussaDoneOverlay.style.transform = 'scale(0.95)';
+
+      // Clean 3x3 organic grid layout so bubbles never overlap off-screen
+      const positions = [
+        { x: 16, y: 18 }, { x: 50, y: 15 }, { x: 83, y: 20 },
+        { x: 18, y: 50 }, { x: 50, y: 49 }, { x: 82, y: 52 },
+        { x: 19, y: 81 }, { x: 51, y: 82 }, { x: 82, y: 80 }
+      ];
+
+      GUSSA_LABELS.forEach((label, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gussa-bubble text-[11px] sm:text-xs px-3 leading-tight';
+        const size = label.length > 13 ? 98 : 88;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = `calc(${positions[idx].x}% - ${size / 2}px)`;
+        b.style.top = `calc(${positions[idx].y}% - ${size / 2}px)`;
+        b.style.background = BUBBLE_GRADIENTS[idx % BUBBLE_GRADIENTS.length];
+        b.style.animation = `bubbleFloat ${2.5 + (idx % 3) * 0.45}s ease-in-out ${(idx * 0.22).toFixed(2)}s infinite`;
+        b.textContent = label;
+        b.dataset.popped = '0';
+        b.dataset.index = String(idx);
+
+        b.addEventListener('pointerdown', () => popBubble(b));
+        b.addEventListener('pointerenter', (e) => {
+          if (e.buttons > 0 || e.pointerType === 'mouse') popBubble(b);
+        });
+
+        bubbleArena.appendChild(b);
+        bubbleEls.push(b);
+      });
+    }
+
+    function popBubble(el) {
+      if (!el || el.dataset.popped === '1') return;
+      el.dataset.popped = '1';
+      el.classList.add('popped');
+
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      SoundFX.note(POP_NOTES[poppedCount % POP_NOTES.length], 0.35, 0.075);
+      spawnRipple(cx, cy, 85, 'rgba(255, 77, 121, 0.42)', 2.2);
+      spawnBurst(cx, cy, 12, false);
+
+      poppedCount++;
+      updateGussaMeter();
+
+      if (poppedCount >= GUSSA_LABELS.length) {
+        setTimeout(() => {
+          SoundFX.chord([523.25, 659.25, 783.99], 0.8, 0.06);
+          gussaDoneOverlay.style.opacity = '1';
+          gussaDoneOverlay.style.pointerEvents = 'auto';
+          gussaDoneOverlay.style.transform = 'scale(1)';
+        }, 280);
+      }
+    }
+
+    function updateGussaMeter() {
+      const pct = Math.max(0, Math.round(((GUSSA_LABELS.length - poppedCount) / GUSSA_LABELS.length) * 100));
+      gussaPercent.textContent = pct + '%';
+      gussaBar.style.width = pct + '%';
+    }
+
+    // Touch-slide across arena pops any bubble under finger effortlessly
+    bubbleArena.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      if (!touch) return;
+      const target = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (target && target.classList.contains('gussa-bubble')) {
+        popBubble(target);
+      }
+    }, { passive: false });
+
+    toChapter3Btn.addEventListener('click', () => goToChapter(3));
+    skipChapter2Btn.addEventListener('click', () => goToChapter(3));
+
+    // =========================================================================
+    //  CHAPTER 3: FOUR HONEST NOTES (Swipeable 3D Stacked Card Deck)
+    // =========================================================================
+    const deckStage = document.getElementById('deckStage');
+    const prevNoteBtn = document.getElementById('prevNoteBtn');
+    const nextNoteBtn = document.getElementById('nextNoteBtn');
+    const nextNoteLabel = document.getElementById('nextNoteLabel');
+
+    const NOTES = [
+      {
+        num: '01 / 04',
+        title: 'Galti meri thi, Saamera.',
+        body: "Koi bahana nahi aur koi safai nahi. Ye jaan ke sach mein sabse zyada bura lag raha hai ki meri wajah se tumhara mood kharab hua."
+      },
+      {
+        num: '02 / 04',
+        title: 'Tumhe sukoon milna chahiye, tension nahi.',
+        body: "Mera kaam tumhara sabse safe aur happy space banna hai — kabhi wo insaan nahi jiski wajah se tum overthink karo ya akela feel karo."
+      },
+      {
+        num: '03 / 04',
+        title: 'Tumhari smile ke bina sab adhoora lagta hai.',
+        body: "Jab hum dono theek nahi hote na, to sabse achha din bhi ajeeb sa suna lagta hai. Tumhari hansi abhi se bohot miss kar raha hoon."
+      },
+      {
+        num: '04 / 04',
+        title: 'Tumse mera vaada.',
+        body: "Kam ego, bohot saara patience, tumhari har baat dhyan se sunna, aur hamesha tumhe hi choose karna — chahe din kitna bhi mushkil kyun na ho. — Sudhir"
+      }
+    ];
+
+    let currentNoteIdx = 0;
+
+    function renderDeck() {
+      deckStage.innerHTML = '';
+
+      NOTES.forEach((note, idx) => {
+        const card = document.createElement('article');
+        card.className = 'note-card p-6 sm:p-8 flex flex-col justify-between';
+
+        const offset = idx - currentNoteIdx;
+        if (offset < 0) {
+          card.style.transform = 'translate3d(-120%, 0, 0) rotate(-10deg)';
+          card.style.opacity = '0';
+          card.style.pointerEvents = 'none';
+          card.style.zIndex = '1';
+        } else if (offset === 0) {
+          card.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          card.style.opacity = '1';
+          card.style.zIndex = '20';
+          attachCardSwipe(card);
+        } else {
+          const yShift = offset * 12;
+          const scale = Math.max(0.88, 1 - offset * 0.045);
+          card.style.transform = `translate3d(0, ${yShift}px, 0) scale(${scale})`;
+          card.style.opacity = String(Math.max(0.45, 1 - offset * 0.22));
+          card.style.pointerEvents = 'none';
+          card.style.zIndex = String(20 - offset);
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-[#FFF0F3] text-[#FF4D79] text-xs font-extrabold tracking-wider">${note.num}</span>
+            <svg class="w-5 h-5 text-[#FF8FA3]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div class="my-auto py-3">
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#23192D] tracking-tight leading-snug">${note.title}</h3>
+            <p class="mt-3 text-sm sm:text-base text-[#6E5D75] font-medium leading-relaxed">${note.body}</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#6E5D75]/70">
+            <span>${idx < NOTES.length - 1 ? 'Swipe karo ya next pe tap karo' : 'Peace Treaty ke liye ready'}</span>
+          </div>
+        `;
+
+        deckStage.appendChild(card);
+      });
+
+      prevNoteBtn.disabled = currentNoteIdx === 0;
+      nextNoteLabel.textContent = currentNoteIdx === NOTES.length - 1 ? 'Peace Treaty Kholo' : 'Agla Note';
+    }
+
+    function attachCardSwipe(card) {
+      let startX = 0;
+      let dx = 0;
+      let dragging = false;
+
+      function onDown(e) {
+        dragging = true;
+        startX = e.clientX;
+        dx = 0;
+        card.classList.add('dragging');
+        card.setPointerCapture(e.pointerId);
+      }
+
+      function onMove(e) {
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        const rot = dx * 0.05;
+        card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${rot}deg)`;
+      }
+
+      function onUp() {
+        if (!dragging) return;
+        dragging = false;
+        card.classList.remove('dragging');
+
+        if (dx < -65) {
+          stepNote(1);
+        } else if (dx > 65 && currentNoteIdx > 0) {
+          stepNote(-1);
+        } else {
+          card.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        }
+      }
+
+      card.addEventListener('pointerdown', onDown);
+      card.addEventListener('pointermove', onMove);
+      card.addEventListener('pointerup', onUp);
+      card.addEventListener('pointercancel', onUp);
+    }
+
+    function stepNote(dir) {
+      if (dir > 0) {
+        if (currentNoteIdx < NOTES.length - 1) {
+          currentNoteIdx++;
+          SoundFX.note(523.25 + currentNoteIdx * 65, 0.35, 0.06);
+          renderDeck();
+        } else {
+          SoundFX.chord([523.25, 659.25, 783.99], 0.7, 0.06);
+          goToChapter(4);
+        }
+      } else if (dir < 0 && currentNoteIdx > 0) {
+        currentNoteIdx--;
+        SoundFX.note(440, 0.3, 0.05);
+        renderDeck();
+      }
+    }
+
+    prevNoteBtn.addEventListener('click', () => stepNote(-1));
+    nextNoteBtn.addEventListener('click', () => stepNote(1));
+
+    // =========================================================================
+    //  CHAPTER 4: OFFICIAL PEACE TREATY (Playful Dodging Button)
+    // =========================================================================
+    const treatyZone = document.getElementById('treatyZone');
+    const forgiveBtn = document.getElementById('forgiveBtn');
+    const stillMadBtn = document.getElementById('stillMadBtn');
+    const persuasionText = document.getElementById('persuasionText');
+    const treatyStamp = document.getElementById('treatyStamp');
+    const treatyStatusText = document.getElementById('treatyStatusText');
+
+    const PERSUASIONS = [
+      'Ek baar phir soch lo na?',
+      'Sudhir sach mein haath jod ke mana raha hai',
+      'Unlimited treats bhi pakka?',
+      'Achha theek hai, 1000 baar sorry?',
+      'Ye button sharma raha hai, pink wala try karo'
+    ];
+    let dodgeCount = 0;
+    let treatyApproved = false;
+
+    function resetTreaty() {
+      dodgeCount = 0;
+      treatyApproved = false;
+      treatyStamp.classList.remove('stamp-active');
+      treatyStatusText.textContent = "Saamera ki smile ka intezaar";
+      persuasionText.textContent = 'Soch samajh ke choose karna, Saamera...';
+      forgiveBtn.style.transform = 'translateY(-50%) scale(1)';
+      stillMadBtn.style.left = '';
+      stillMadBtn.style.right = '1rem';
+      stillMadBtn.style.top = '50%';
+      stillMadBtn.style.transform = 'translateY(-50%)';
+    }
+
+    function dodgeStillMad(e) {
+      if (treatyApproved) return;
+      if (e && e.type === 'touchstart') e.preventDefault();
+
+      const zoneRect = treatyZone.getBoundingClientRect();
+      const btnRect = stillMadBtn.getBoundingClientRect();
+      const forgiveRect = forgiveBtn.getBoundingClientRect();
+
+      const pad = 10;
+      const maxX = Math.max(pad, zoneRect.width - btnRect.width - pad);
+      const maxY = Math.max(pad, zoneRect.height - btnRect.height - pad);
+
+      // Compute Forgive button bounds relative to zone so Still Mad NEVER overlaps it
+      const fLeft = forgiveRect.left - zoneRect.left - 8;
+      const fRight = forgiveRect.right - zoneRect.left + 8;
+      const fTop = forgiveRect.top - zoneRect.top - 8;
+      const fBottom = forgiveRect.bottom - zoneRect.top + 8;
+
+      let nx = maxX;
+      let ny = pad;
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const candX = pad + Math.random() * (maxX - pad);
+        const candY = pad + Math.random() * (maxY - pad);
+        const overlaps = !(
+          candX + btnRect.width < fLeft ||
+          candX > fRight ||
+          candY + btnRect.height < fTop ||
+          candY > fBottom
+        );
+        if (!overlaps) {
+          nx = candX;
+          ny = candY;
+          break;
+        }
+      }
+
+      stillMadBtn.style.right = 'auto';
+      stillMadBtn.style.left = nx + 'px';
+      stillMadBtn.style.top = ny + 'px';
+      stillMadBtn.style.transform = 'none';
+
+      persuasionText.textContent = PERSUASIONS[dodgeCount % PERSUASIONS.length];
+      dodgeCount++;
+
+      // Gently warm/grow the Forgive button
+      const scale = Math.min(1.12, 1 + dodgeCount * 0.025);
+      forgiveBtn.style.transform = `translateY(-50%) scale(${scale.toFixed(3)})`;
+      SoundFX.note(330 + (dodgeCount % 4) * 35, 0.2, 0.045);
+    }
+
+    stillMadBtn.addEventListener('mouseenter', dodgeStillMad);
+    stillMadBtn.addEventListener('touchstart', dodgeStillMad, { passive: false });
+    stillMadBtn.addEventListener('click', dodgeStillMad);
+
+    forgiveBtn.addEventListener('click', () => {
+      if (treatyApproved) return;
+      treatyApproved = true;
+
+      treatyStamp.classList.add('stamp-active');
+      treatyStatusText.textContent = 'Maaf kar diya gaya';
+      persuasionText.textContent = 'Best decision ever! Tumhare hugs aur kisses khul rahe hain...';
+
+      const rect = forgiveBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      SoundFX.chord([523.25, 659.25, 783.99, 1046.5], 1.1, 0.075);
+      spawnRipple(cx, cy, 260, 'rgba(255, 77, 121, 0.48)', 3);
+      spawnBurst(cx, cy, 34, true);
+
+      setTimeout(() => goToChapter(5), 950);
+    });
+
+    // =========================================================================
+    //  CHAPTER 5: THE FINALE — INTERACTIVE HUG & KISS STICKERS + RIPPLE PLAYGROUND
+    // =========================================================================
+    const hugStickerCard = document.getElementById('hugStickerCard');
+    const hugCoupleGroup = document.getElementById('hugCoupleGroup');
+    const hugCountBadge = document.getElementById('hugCountBadge');
+
+    const kissStickerCard = document.getElementById('kissStickerCard');
+    const kissCoupleGroup = document.getElementById('kissCoupleGroup');
+    const kissCountBadge = document.getElementById('kissCountBadge');
+    const replayAllBtn = document.getElementById('replayAllBtn');
+
+    let hugCount = 0;
+    let kissCount = 0;
+
+    hugStickerCard.addEventListener('click', (e) => {
+      hugCount++;
+      hugCountBadge.textContent = `Tight Hugs: ${hugCount}`;
+
+      // Trigger joyful SQUEEZE TIGHT bounce
+      hugCoupleGroup.classList.remove('anim-squeeze');
+      void hugCoupleGroup.offsetWidth;
+      hugCoupleGroup.classList.add('anim-squeeze');
+      setTimeout(() => hugCoupleGroup.classList.remove('anim-squeeze'), 560);
+
+      const rect = hugStickerCard.getBoundingClientRect();
+      const cx = e.clientX || (rect.left + rect.width / 2);
+      const cy = e.clientY || (rect.top + rect.height / 2);
+
+      SoundFX.chord([440, 554.37, 659.25], 0.7, 0.06);
+      spawnRipple(cx, cy, 170, 'rgba(255, 77, 121, 0.42)', 2.4);
+      spawnBurst(cx, cy, 18, true);
+    });
+
+    kissStickerCard.addEventListener('click', (e) => {
+      kissCount++;
+      kissCountBadge.textContent = `Kisses Sent: ${kissCount}`;
+
+      // Trigger cute lean-in kiss animation
+      kissCoupleGroup.classList.remove('anim-kiss-lean');
+      void kissCoupleGroup.offsetWidth;
+      kissCoupleGroup.classList.add('anim-kiss-lean');
+      setTimeout(() => kissCoupleGroup.classList.remove('anim-kiss-lean'), 560);
+
+      // Spawn floating "muah!" pill inside sticker card
+      const muah = document.createElement('div');
+      muah.className = 'muah-float px-3 py-1 rounded-full bg-[#FF4D79] text-white text-xs font-extrabold shadow-md';
+      muah.textContent = 'muah!';
+      kissStickerCard.appendChild(muah);
+      setTimeout(() => muah.remove(), 1050);
+
+      const rect = kissStickerCard.getBoundingClientRect();
+      const cx = e.clientX || (rect.left + rect.width / 2);
+      const cy = e.clientY || (rect.top + rect.height / 2);
+
+      SoundFX.chord([587.33, 739.99, 880], 0.7, 0.06);
+      spawnRipple(cx, cy, 170, 'rgba(192, 132, 252, 0.42)', 2.4);
+      spawnBurst(cx, cy, 18, true);
+    });
+
+    // Interactive Ripple Playground across Chapter 5 background
+    let lastTrailTime = 0;
+    function handleFinaleTrail(x, y) {
+      if (activeChapter !== 5) return;
+      const now = performance.now();
+      if (now - lastTrailTime < 55) return;
+      lastTrailTime = now;
+      spawnRipple(x, y, 65, 'rgba(255, 143, 163, 0.32)', 1.6);
+      spawnBurst(x, y, 2, true);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') handleFinaleTrail(e.clientX, e.clientY);
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (activeChapter === 5 && e.touches[0]) {
+        handleFinaleTrail(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    // Replay from Start
+    replayAllBtn.addEventListener('click', () => {
+      holdUnlocked = false;
+      holdProgress = 0;
+      lastChimeStep = 0;
+      lastRippleStep = 0;
+      holdProgressRing.style.strokeDashoffset = RING_CIRCUMFERENCE;
+      holdHintText.textContent = '2 second tak dabaye rakho';
+      currentNoteIdx = 0;
+      hugCount = 0;
+      kissCount = 0;
+      hugCountBadge.textContent = 'Tight Hugs: 0';
+      kissCountBadge.textContent = 'Kisses Sent: 0';
+      goToChapter(1);
+    });
+  </script>
+</body>
+</html>
